@@ -1166,6 +1166,9 @@ status.textContent="Usage could not be synchronized. Playback has stopped safely
 playlistAdvanceInProgress=false;
 return;
 }
+pendingVideoSeconds=0;
+pendingVideoSessionId=null;
+pendingVideoEvent=null;
 }
 if(activeCreatorVideo&&activeCreatorPlaylistIndex+1<activeCreatorPlaylist.length&&availableViewingSeconds()>0){
 activeCreatorPlaylistIndex++;

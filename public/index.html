@@ -92,10 +92,12 @@ header{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-c
 .video-minutes b{color:#ffd1eb}
 .video-buy{border:0;border-radius:22px;padding:9px 11px;font-size:12px;font-weight:800;background:linear-gradient(120deg,#ff4da6,#a45bff);color:#fff}
 .video-feedback{position:absolute;left:12px;right:12px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:7;display:flex;flex-direction:column;gap:10px;align-items:stretch;pointer-events:none}
-.video-feedback .video-status{position:relative;left:auto;right:auto;bottom:auto;display:block;pointer-events:none}
-.video-buy-bottom{width:100%;min-height:52px;border:0;border-radius:18px;padding:13px 16px;font-size:16px;font-weight:900;background:linear-gradient(120deg,#ff4da6,#a45bff);color:#fff;box-shadow:0 6px 22px #ff4da644;pointer-events:auto}
+.video-feedback .video-status{position:relative;left:auto;right:auto;bottom:auto;display:block;pointer-events:none;white-space:normal;min-height:0;padding:clamp(18px,5vw,34px);border-radius:26px;background:#1b101d;border:1px solid #55445c;color:#e9dbe8;text-align:left;font-size:clamp(17px,4.4vw,30px);line-height:1.45}
+.video-feedback .video-status.insufficient{font-size:clamp(17px,4.4vw,30px)}
+.video-feedback .video-status.insufficient:before{content:"Insufficient minutes";display:block;text-align:center;color:#f0b3d0;font-size:clamp(25px,7vw,48px);font-weight:900;line-height:1.15;margin-bottom:clamp(18px,5vw,34px)}
+.video-buy-bottom{width:100%;min-height:clamp(66px,18vw,112px);border:0;border-radius:999px;padding:16px 20px;font-size:clamp(25px,7vw,44px);font-weight:900;background:#e936ad;color:#fff;box-shadow:0 6px 22px #ff4da644;pointer-events:auto}
 .video-buy-bottom:active{transform:scale(.985)}
-@media(max-height:520px){.video-feedback{bottom:92px;left:8px;right:8px;gap:6px}.video-buy-bottom{min-height:42px;padding:8px 12px;font-size:13px}}
+@media(max-height:520px){.video-feedback{bottom:92px;left:8px;right:8px;gap:6px}.video-feedback .video-status{padding:10px 12px;border-radius:16px;font-size:14px}.video-feedback .video-status.insufficient:before{font-size:22px;margin-bottom:8px}.video-buy-bottom{min-height:42px;padding:8px 12px;font-size:18px}}
 
 /* Answered-call local camera picture-in-picture */
 .viewer-camera-pip{position:absolute;top:calc(64px + env(safe-area-inset-top));right:12px;z-index:8;width:clamp(104px,29vw,142px);aspect-ratio:3/4;background:#17121d;border:2px solid #ffffffb0;border-radius:15px;overflow:hidden;box-shadow:0 8px 24px #0009}
@@ -1035,8 +1037,8 @@ return;
 }
 if(availableViewingSeconds()<=0){
 stopViewerCamera();
-status.className="video-status error";
-status.textContent="Insufficient minutes — Buy Minutes";
+status.className="video-status error insufficient";
+status.textContent="You don't have enough minutes to continue watching.";
 area.classList.add("show");
 return;
 }
@@ -1097,8 +1099,8 @@ updateVideoMinutes();
 if(availableViewingSeconds()<=0){
 video.pause();
 const status=document.getElementById("videoStatus");
-status.className="video-status error";
-status.textContent="Insufficient minutes — Buy Minutes";
+status.className="video-status error insufficient";
+status.textContent="You don't have enough minutes to continue watching.";
 addActivity("Insufficient minutes · "+activeCreatorVideo.name);
 }
 }

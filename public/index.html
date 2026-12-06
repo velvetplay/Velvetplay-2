@@ -526,6 +526,12 @@ const creators=[
 
 const creatorVideoUrls={
 "Emmah":"https://www.dropbox.com/scl/fi/35kb0s5mdx2js47js8oas/Emmah.mp4?rlkey=807l114ppum6wabbzy29a5ut2&st=h33lz5co&raw=1",
+"Sheryll":[
+"https://www.dropbox.com/scl/fi/9uwph0tzf9g6bdtv3nyyf/1796512584610.mp4?rlkey=r9xxyhklayu1lro3247ce0734&raw=1",
+"https://www.dropbox.com/scl/fi/y2vgrjep2ugyafw7nedkb/1796515674752.mp4?rlkey=icxl9qqmkiu0hmi383n5z4zdg&raw=1",
+"https://www.dropbox.com/scl/fi/bnopbcoedfagm074dqyvl/VID_20261206_025617_780.mp4?rlkey=sz86djolrojd675jjvjkjt6zh&raw=1",
+"https://www.dropbox.com/scl/fi/pz852p1ymhf5r7kz498yq/video_2025-08-18_05-39-17.mp4?rlkey=ydimitrek51zybmacjpg2jeep&raw=1"
+],
 "Moraa":"https://www.dropbox.com/scl/fi/73tg3stx1tnv1zjiu4nth/Moraa.mp4?rlkey=7b8wdiwaiuisrp7ip2twon5fb&st=w6kxzfyo&raw=1",
 "Farida":"https://www.dropbox.com/scl/fi/ddvqb59fbiitqhukjg23j/Farida.mp4?rlkey=3hp09tbvu52uogcti6t7k59q5&st=mj10tine&raw=1",
 "Makena":"https://www.dropbox.com/scl/fi/80s8uss87whmoyzche4lp/Makena.mp4?rlkey=hku37tu1f8n80trjl65h7um5c&st=k9lmvf05&raw=1",
@@ -764,6 +770,9 @@ let lastVideoTime=0;
 let pendingVideoSeconds=0;
 let pendingVideoEvent=null;
 let videoRequestQueue=Promise.resolve();
+let activeCreatorPlaylist=[];
+let activeCreatorPlaylistIndex=0;
+let playlistAdvanceInProgress=false;
 
 function creatorKey(name){return String(name||"").replace(/[^A-Za-z]/g,"");}
 function makeIdempotencyKey(){
@@ -1024,11 +1033,12 @@ async function openCreatorVideo(){
 if(!currentCreator)return;
 document.getElementById("callScreen").classList.add("watching");
 const key=creatorKey(currentCreator.name);
-const url=creatorVideoUrls[key];
+const configuredVideos=creatorVideoUrls[key];
+const playlist=Array.isArray(configuredVideos)?configuredVideos:(configuredVideos?[configuredVideos]:[]);
 const video=document.getElementById("creatorVideo");
 const area=document.getElementById("callVideoArea");
 const status=document.getElementById("videoStatus");
-if(!url){
+if(!playlist.length){
 stopViewerCamera();
 status.className="video-status error";
 status.textContent="This creator's video is not available yet.";
@@ -1066,7 +1076,25 @@ status.textContent="Starting video...";
 area.classList.add("show");
 addActivity("Started video · "+currentCreator.name);
 document.getElementById("callScreen").classList.add("watching");
-video.src=url;creatorPlayer.reset();
+activeCreatorPlaylist=playlist.slice();
+activeCreatorPlaylistIndex=0;
+playlistAdvanceInProgress=false;
+await startCreatorVideoClip();
+}
+async function startCreatorVideoClip(){
+const video=document.getElementById("creatorVideo");
+const status=document.getElementById("videoStatus");
+if(!activeCreatorVideo||!activeCreatorPlaylist[activeCreatorPlaylistIndex])return;
+if(availableViewingSeconds()<=0){
+status.className="video-status error insufficient";
+status.textContent="You don't have enough minutes to continue watching.";
+return;
+}
+lastVideoTime=0;
+video.src=activeCreatorPlaylist[activeCreatorPlaylistIndex];
+creatorPlayer.reset();
+status.className="video-status";
+status.textContent=activeCreatorPlaylistIndex===0?"Loading video...":"Loading next video...";
 let session;
 try{session=await enqueueVideoEvent({action:"start",creator:currentCreator.name});}
 catch(error){
@@ -1076,7 +1104,6 @@ status.textContent=(error&&error.message)||"Could not start the video. Tap play 
 creatorPlayer.needTap(true);return;
 }
 activeVideoSessionId=session.video_session_id;
-status.textContent="Loading video...";
 creatorPlayer.play();
 }
 function handleCreatorTimeUpdate(){
@@ -1124,19 +1151,35 @@ if(activeVideoSessionId===id)return enqueueVideoEvent({action:"pause",video_sess
 document.getElementById("videoStatus").textContent="Usage could not be synchronized.";
 });
 }
-function handleCreatorEnded(){
+async function handleCreatorEnded(){
+if(playlistAdvanceInProgress)return;
+playlistAdvanceInProgress=true;
 const id=activeVideoSessionId;
-if(id){
 activeVideoSessionId=null;
+if(id){
 pendingVideoStopSessionId=id;
-stopVideoSession(id);
+const stopped=await stopVideoSession(id);
+if(!stopped){
+const status=document.getElementById("videoStatus");
+status.className="video-status error";
+status.textContent="Usage could not be synchronized. Playback has stopped safely.";
+playlistAdvanceInProgress=false;
+return;
+}
+}
+if(activeCreatorVideo&&activeCreatorPlaylistIndex+1<activeCreatorPlaylist.length&&availableViewingSeconds()>0){
+activeCreatorPlaylistIndex++;
+playlistAdvanceInProgress=false;
+await startCreatorVideoClip();
+return;
 }
 if(activeCreatorVideo){
-addActivity("Finished video · "+activeCreatorVideo.name);
+addActivity("Finished video sequence · "+activeCreatorVideo.name);
 const status=document.getElementById("videoStatus");
-status.className="video-status";
-status.textContent="Video ended. Choose another creator or buy more minutes.";
+status.className=availableViewingSeconds()>0?"video-status":"video-status error insufficient";
+status.textContent=availableViewingSeconds()>0?"All videos finished. Choose another creator or buy more minutes.":"You don't have enough minutes to continue watching.";
 }
+playlistAdvanceInProgress=false;
 }
 function handleCreatorError(){
 const status=document.getElementById("videoStatus");
@@ -1157,6 +1200,9 @@ video.load();
 }
 if(activeCreatorVideo&&recordActivity)addActivity("Stopped video · "+activeCreatorVideo.name);
 activeCreatorVideo=null;
+activeCreatorPlaylist=[];
+activeCreatorPlaylistIndex=0;
+playlistAdvanceInProgress=false;
 lastVideoTime=0;
 document.getElementById("callVideoArea").classList.remove("show");
 document.getElementById("callScreen").classList.remove("watching");

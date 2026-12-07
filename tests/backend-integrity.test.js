@@ -421,13 +421,17 @@ test('payment package creation uses verified database columns and server-owned p
   }
 });
 
-test('callback success without independent matching STK Query never credits', async () => {
+test('successful callback with matching payment metadata credits without an STK query', async () => {
   let credits = 0;
+  let queries = 0;
 
   const db = {
     getPaymentByCheckoutRequestId: async () => payment,
-    confirmPayment: async () => {
+    confirmPayment: async (checkoutId, receipt, description, payload) => {
       credits += 1;
+      assert.equal(checkoutId, payment.checkout_request_id);
+      assert.equal(receipt, 'QAZ123XYZ');
+      assert.equal(payload.Body.stkCallback.ResultCode, 0);
       return { status: 'paid' };
     },
     failPayment: async () => ({ status: 'failed' })
@@ -435,95 +439,68 @@ test('callback success without independent matching STK Query never credits', as
 
   const handler = createCallbackHandler({
     db,
-    query: async () => ({ ok: false, data: {} })
+    query: async () => {
+      queries += 1;
+      throw new Error('Successful callbacks must not require STK Query');
+    }
   });
 
   const res = makeResponse();
   await handler(callbackRequest(), res);
 
-  assert.equal(res.statusCode, 502);
-  assert.equal(credits, 0);
+  assert.equal(res.statusCode, 200);
+  assert.equal(credits, 1);
+  assert.equal(queries, 0);
 });
 
-test('callback is cross-checked against query and callback metadata before atomic confirmation', async () => {
+test('callback validates metadata and atomic confirmation handles duplicate callbacks', async () => {
   let status = 'pending';
   let queries = 0;
   let credits = 0;
 
   const db = {
-    getPaymentByCheckoutRequestId: async () => ({
-      ...payment,
-      status
-    }),
-
+    getPaymentByCheckoutRequestId: async () => ({ ...payment, status }),
     confirmPayment: async () => {
-      if (status === 'pending') {
-        credits += 1;
-      }
-
+      if (status === 'pending') credits += 1;
       status = 'paid';
-      return { status };
+      return { status, duplicate: credits > 1 };
     },
-
     failPayment: async () => ({ status: 'failed' })
   };
 
   const handler = createCallbackHandler({
     db,
-    query: async ({ checkoutRequestId }) => {
+    query: async () => {
       queries += 1;
-
-      return {
-        ok: true,
-        data: {
-          CheckoutRequestID: checkoutRequestId,
-          ResultCode: 0,
-          ResultDesc: 'Confirmed'
-        }
-      };
+      throw new Error('Successful callbacks must not require STK Query');
     }
   });
 
   const first = makeResponse();
   await handler(callbackRequest(), first);
-
   const duplicate = makeResponse();
   await handler(callbackRequest(), duplicate);
 
   assert.equal(first.statusCode, 200);
   assert.equal(duplicate.statusCode, 200);
-  assert.equal(queries, 2);
+  assert.equal(queries, 0);
   assert.equal(credits, 1);
 
   const mismatched = makeResponse();
-
   const mismatchHandler = createCallbackHandler({
     db: {
       ...db,
       getPaymentByCheckoutRequestId: async () => payment,
-      confirmPayment: async () => {
-        credits += 1;
-      }
+      confirmPayment: async () => { credits += 1; return { status: 'paid' }; }
     },
-
-    query: async ({ checkoutRequestId }) => ({
-      ok: true,
-      data: {
-        CheckoutRequestID: checkoutRequestId,
-        ResultCode: 0
-      }
-    })
+    query: async () => { throw new Error('Should not query'); }
   });
 
-  await mismatchHandler(
-    callbackRequest({
-      CallbackMetadata: {
-        Item: [{ Name: 'Amount', Value: 999 }]
-      }
-    }),
-    mismatched
-  );
+  await mismatchHandler(callbackRequest({
+    CallbackMetadata: { Item: [{ Name: 'Amount', Value: 999 }] }
+  }), mismatched);
 
+  assert.equal(mismatched.statusCode, 200);
   assert.equal(credits, 1);
 });
 

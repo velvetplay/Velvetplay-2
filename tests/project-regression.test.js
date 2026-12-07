@@ -30,13 +30,13 @@ test('creator playlists retain sequential playback and one viewing-session flow'
   assert.match(html, /handleCreatorEnded/);
   assert.match(html, /startCreatorVideoClip/);
   assert.match(html, /flushPendingVideoUsage/);
-  assert.match(html, /if\\(!activeVideoSessionId\\)/);
+  assert.match(html, /if\(!activeVideoSessionId\)/);
   const ended = html.slice(
     html.indexOf('async function handleCreatorEnded'),
     html.indexOf('function handleCreatorError')
   );
-  assert.match(ended, /if\\(id&&hasNext\\)[\\s\\S]*?flushPendingVideoUsage/);
-  assert.match(ended, /if\\(hasNext\\)[\\s\\S]*?startCreatorVideoClip/);
+  assert.match(ended, /if\(id&&hasNext\)[\s\S]*?flushPendingVideoUsage/);
+  assert.match(ended, /if\(hasNext\)[\s\S]*?startCreatorVideoClip/);
 });
 
 test('database retry migration handles duplicate usage events after pause or stop', () => {

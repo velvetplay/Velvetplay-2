@@ -1,0 +1,53 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+test('all inline browser scripts parse without syntax errors', () => {
+  const html = fs.readFileSync(
+    path.join(__dirname, '..', 'public', 'index.html'),
+    'utf8'
+  );
+  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+    .filter(([, attributes, source]) => !/\\bsrc\\s*=/.test(attributes) && source.trim());
+
+  assert.ok(scripts.length > 0, 'Expected at least one inline script');
+
+  for (const [, , source] of scripts) {
+    assert.doesNotThrow(() => new vm.Script(source), 'Inline browser script must parse');
+  }
+});
+
+test('creator playlists retain sequential playback and one viewing-session flow', () => {
+  const html = fs.readFileSync(
+    path.join(__dirname, '..', 'public', 'index.html'),
+    'utf8'
+  );
+
+  assert.match(html, /activeCreatorPlaylist\\s*=\\s*Array\\.isArray/);
+  assert.match(html, /activeCreatorPlaylistIndex\\+\\+/);
+  assert.match(html, /handleCreatorEnded/);
+  assert.match(html, /startCreatorVideoClip/);
+  assert.match(html, /flushPendingVideoUsage/);
+});
+
+test('database retry migration handles duplicate usage events after pause or stop', () => {
+  const migration = fs.readFileSync(
+    path.join(
+      __dirname,
+      '..',
+      'supabase',
+      'migrations',
+      '20261207014731_make_video_usage_retries_safe_after_session_state_changes.sql'
+    ),
+    'utf8'
+  );
+
+  assert.match(migration, /on conflict \\(idempotency_key\\)/i);
+  assert.ok(
+    migration.indexOf('if v_ledger_id is null') <
+      migration.indexOf("if v_session.status <> 'playing'"),
+    'Duplicate usage retries must be resolved before checking the current session state'
+  );
+});

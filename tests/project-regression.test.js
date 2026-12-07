@@ -97,3 +97,18 @@ test('creator catalog is loaded before application logic and preserves configure
   assert.match(catalog, /const packages=\[/);
   assert.match(catalog, /minutes:15,price:50,hot:true/);
 });
+
+
+test('standalone video player module loads before app and parses independently', () => {
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  const playerPath = path.join(publicDir, 'assets', 'player.js');
+  const player = fs.readFileSync(playerPath, 'utf8');
+  const catalogTag = html.indexOf('/assets/catalog.js');
+  const playerTag = html.indexOf('/assets/player.js');
+  const appTag = html.indexOf('/assets/app.js');
+
+  assert.ok(catalogTag >= 0 && playerTag > catalogTag && appTag > playerTag);
+  assert.doesNotThrow(() => new vm.Script(player), 'Player module must parse independently');
+  assert.match(player, /function VelvetPlayer\(/);
+  assert.match(player, /const VP_SPEEDS=/);
+});

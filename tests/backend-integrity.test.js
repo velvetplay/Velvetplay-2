@@ -837,3 +837,57 @@ test('migrations preserve existing tables, deny browser access, and encode atomi
     /\.from\('vp_members'\)\s*\.update/
   );
 });
+
+
+test('ambiguous STK network failures stay pending and return a reference instead of inviting duplicate prompts', async () => {
+  const envKeys = [
+    'MPESA_ENVIRONMENT',
+    'MPESA_SHORTCODE',
+    'MPESA_TILL_NUMBER',
+    'MPESA_CALLBACK_URL',
+    'MPESA_PASSKEY'
+  ];
+  const previous = Object.fromEntries(envKeys.map(key => [key, process.env[key]]));
+
+  Object.assign(process.env, {
+    MPESA_ENVIRONMENT: 'production',
+    MPESA_SHORTCODE: '8417067',
+    MPESA_TILL_NUMBER: '6918611',
+    MPESA_CALLBACK_URL: 'https://example.test/api/payments/callback',
+    MPESA_PASSKEY: 'test-passkey'
+  });
+
+  let created = 0;
+  let markedFailed = 0;
+  const db = {
+    getMemberBySessionToken: async () => member,
+    createPayment: async () => { created += 1; },
+    markPaymentRequestFailed: async () => { markedFailed += 1; }
+  };
+  const handler = createStkHandler({
+    db,
+    tokenProvider: async () => 'test-token',
+    fetchImpl: async () => { throw new Error('network timeout'); }
+  });
+
+  try {
+    const res = makeResponse();
+    await handler({
+      method: 'POST',
+      cookies: { vp_session: 'opaque-session-token' },
+      body: { phone: '0712345678', amount: 50, minutes: 15 }
+    }, res);
+
+    assert.equal(created, 1);
+    assert.equal(markedFailed, 0);
+    assert.equal(res.statusCode, 202);
+    assert.equal(res.body.status, 'pending');
+    assert.ok(res.body.payment_id);
+    assert.match(res.body.message, /Do not send another prompt/);
+  } finally {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});

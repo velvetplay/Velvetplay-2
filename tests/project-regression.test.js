@@ -4,37 +4,40 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-test('all inline browser scripts parse without syntax errors', () => {
-  const html = fs.readFileSync(
-    path.join(__dirname, '..', 'public', 'index.html'),
-    'utf8'
-  );
-  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+const publicDir = path.join(__dirname, '..', 'public');
+
+test('external browser application script loads and parses', () => {
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  const appScriptPath = path.join(publicDir, 'assets', 'app.js');
+  const appScript = fs.readFileSync(appScriptPath, 'utf8');
+
+  assert.match(html, /<script defer src="\/assets\/app\.js\?v=[^"]+"><\/script>/);
+  assert.ok(appScript.trim().length > 1000, 'Expected the extracted application script');
+  assert.doesNotThrow(() => new vm.Script(appScript), 'External browser application script must parse');
+
+  const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
     .filter(([, attributes, source]) => !/\bsrc\s*=/.test(attributes) && source.trim());
 
-  assert.ok(scripts.length > 0, 'Expected at least one inline script');
-
-  for (const [, , source] of scripts) {
+  for (const [, , source] of inlineScripts) {
     assert.doesNotThrow(() => new vm.Script(source), 'Inline browser script must parse');
   }
 });
 
 test('creator playlists retain sequential playback and one viewing-session flow', () => {
-  const html = fs.readFileSync(
-    path.join(__dirname, '..', 'public', 'index.html'),
-    'utf8'
+  const appScript = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+
+  assert.match(appScript, /const playlist=Array\.isArray\(configuredVideos\)/);
+  assert.match(appScript, /activeCreatorPlaylistIndex\+\+/);
+  assert.match(appScript, /handleCreatorEnded/);
+  assert.match(appScript, /startCreatorVideoClip/);
+  assert.match(appScript, /flushPendingVideoUsage/);
+  assert.match(appScript, /if\(!activeVideoSessionId\)/);
+
+  const ended = appScript.slice(
+    appScript.indexOf('async function handleCreatorEnded'),
+    appScript.indexOf('function handleCreatorError')
   );
 
-  assert.match(html, /const playlist=Array\.isArray\(configuredVideos\)/);
-  assert.match(html, /activeCreatorPlaylistIndex\+\+/);
-  assert.match(html, /handleCreatorEnded/);
-  assert.match(html, /startCreatorVideoClip/);
-  assert.match(html, /flushPendingVideoUsage/);
-  assert.match(html, /if\(!activeVideoSessionId\)/);
-  const ended = html.slice(
-    html.indexOf('async function handleCreatorEnded'),
-    html.indexOf('function handleCreatorError')
-  );
   assert.match(ended, /if\(id&&hasNext\)[\s\S]*?flushPendingVideoUsage/);
   assert.match(ended, /if\(hasNext\)[\s\S]*?startCreatorVideoClip/);
 });

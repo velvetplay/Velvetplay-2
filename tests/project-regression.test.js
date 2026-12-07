@@ -9,8 +9,8 @@ test('all inline browser scripts parse without syntax errors', () => {
     path.join(__dirname, '..', 'public', 'index.html'),
     'utf8'
   );
-  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-    .filter(([, attributes, source]) => !/\\bsrc\\s*=/.test(attributes) && source.trim());
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(([, attributes, source]) => !/\bsrc\s*=/.test(attributes) && source.trim());
 
   assert.ok(scripts.length > 0, 'Expected at least one inline script');
 
@@ -25,8 +25,8 @@ test('creator playlists retain sequential playback and one viewing-session flow'
     'utf8'
   );
 
-  assert.match(html, /activeCreatorPlaylist\\s*=\\s*Array\\.isArray/);
-  assert.match(html, /activeCreatorPlaylistIndex\\+\\+/);
+  assert.match(html, /activeCreatorPlaylist\s*=\s*Array\.isArray/);
+  assert.match(html, /activeCreatorPlaylistIndex\+\+/);
   assert.match(html, /handleCreatorEnded/);
   assert.match(html, /startCreatorVideoClip/);
   assert.match(html, /flushPendingVideoUsage/);
@@ -44,7 +44,7 @@ test('database retry migration handles duplicate usage events after pause or sto
     'utf8'
   );
 
-  assert.match(migration, /on conflict \\(idempotency_key\\)/i);
+  assert.match(migration, /on conflict \(idempotency_key\)/i);
   assert.ok(
     migration.indexOf('if v_ledger_id is null') <
       migration.indexOf("if v_session.status <> 'playing'"),

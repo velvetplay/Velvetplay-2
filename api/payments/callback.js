@@ -55,9 +55,39 @@ function createCallbackHandler({
         return accepted(res);
       }
 
-      // Verify independently with Safaricom before changing wallet state.
-      const verification = await query({ checkoutRequestId });
+      // Safaricom's successful STK callback contains the final result.
+      // Validate its checkout ID, merchant ID, amount, phone and receipt
+      // against the pending payment. Do not block wallet credit on a
+      // second STK query: that extra request can time out after payment.
+      if (Number(callback.ResultCode) === 0) {
+        if (!callbackMatchesPayment(callback, payment)) {
+          console.error(
+            'M-Pesa success callback did not match payment:',
+            checkoutRequestId
+          );
+          return accepted(res);
+        }
 
+        const result = await db.confirmPayment(
+          checkoutRequestId,
+          getCallbackReceipt(callback),
+          callback.ResultDesc || 'Payment confirmed by Safaricom callback',
+          req.body
+        );
+
+        if (result?.status !== 'paid') {
+          return res.status(503).json({
+            ResultCode: 1,
+            ResultDesc: 'Payment confirmation is pending'
+          });
+        }
+
+        return accepted(res);
+      }
+
+      // For failures, retain independent Safaricom verification before
+      // changing a pending payment to failed.
+      const verification = await query({ checkoutRequestId });
       const queryCheckoutId = verification?.data?.CheckoutRequestID;
       const rawQueryCode = verification?.data?.ResultCode;
       const queryCode = Number(rawQueryCode);
@@ -76,30 +106,9 @@ function createCallbackHandler({
       }
 
       if (isSuccessfulStkQuery(verification, checkoutRequestId)) {
-        if (!callbackMatchesPayment(callback, payment)) {
-          return accepted(res);
-        }
-
-        // Also handles an already-paid payment: the database function
-        // saves a late receipt without crediting the wallet again.
-        const result = await db.confirmPayment(
-          checkoutRequestId,
-          getCallbackReceipt(callback),
-          verification.data.ResultDesc || callback.ResultDesc,
-          req.body
-        );
-
-        if (result?.status !== 'paid') {
-          return res.status(503).json({
-            ResultCode: 1,
-            ResultDesc: 'Payment confirmation is pending'
-          });
-        }
-
         return accepted(res);
       }
 
-      // Do not fail a payment for an unknown or temporary result.
       if (!TERMINAL_FAILURE_CODES.has(queryCode)) {
         return res.status(502).json({
           ResultCode: 1,
@@ -107,7 +116,6 @@ function createCallbackHandler({
         });
       }
 
-      // Never overwrite an already-paid payment with a failure.
       if (payment.status === 'paid') {
         return accepted(res);
       }

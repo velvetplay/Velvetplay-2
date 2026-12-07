@@ -330,3 +330,98 @@ video::-webkit-media-controls,video::-webkit-media-controls-overlay-play-button,
 @media(max-height:520px){.video-status,.promo-note{bottom:84px;left:8px;right:8px}.vp-bar{padding-top:14px}.vp-menu{bottom:76px}}
 @media(orientation:landscape){.call-screen.watching,.promo-screen{max-width:none;left:0;transform:none}}
 .vp-pfs{max-width:none!important;left:0!important;transform:none!important;z-index:95!important}
+
+
+/* Responsive refinement: retain the compact mobile experience and use desktop space well. */
+:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: .62;
+}
+.search,
+.phone-input {
+  min-height: 46px;
+}
+@media (min-width: 700px) {
+  .app {
+    max-width: 1100px;
+    padding-bottom: 92px;
+  }
+  header {
+    padding: 16px 24px;
+  }
+  .page {
+    padding: 24px clamp(22px, 3vw, 38px);
+  }
+  .hero {
+    padding: 26px 28px;
+  }
+  .hero h1 {
+    font-size: clamp(27px, 3vw, 36px);
+  }
+  .hero p {
+    font-size: 15px;
+  }
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .creator-photo {
+    height: clamp(260px, 30vw, 340px);
+  }
+  .creator-name {
+    font-size: 16px;
+  }
+  .creator-meta {
+    font-size: 12px;
+  }
+  .bottom-nav {
+    max-width: 1100px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .nav-btn {
+    flex-direction: row;
+    font-size: 13px;
+  }
+}
+@media (min-width: 1050px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .creator-photo {
+    height: 300px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .creator-card {
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .creator-card:hover {
+    transform: translateY(-3px);
+    border-color: #a56aff88;
+    box-shadow: 0 12px 26px #0006;
+  }
+  .btn,
+  .camera,
+  .nav-btn {
+    transition: filter .16s ease, transform .16s ease, background-color .16s ease;
+  }
+  .btn:hover,
+  .camera:hover {
+    filter: brightness(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

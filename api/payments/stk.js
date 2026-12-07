@@ -2,10 +2,7 @@
 const crypto = require('crypto');
 const store = require('../../lib/supabase');
 
-const {
-  normalizeKenyanPhone,
-  isValidKenyanPhone
-} = require('../../lib/phone');
+const { normalizeKenyanPhone } = require('../../lib/phone');
 
 const {
   getDarajaToken,
@@ -58,10 +55,7 @@ function createStkHandler({
       const numericMinutes = Number(minutes);
       const expectedPrice = PACKAGE_PRICES[numericMinutes];
 
-      if (
-        !normalizedPhone ||
-        !isValidKenyanPhone(normalizedPhone)
-      ) {
+      if (!normalizedPhone) {
         return res.status(400).json({
           error: 'Invalid M-Pesa phone number'
         });

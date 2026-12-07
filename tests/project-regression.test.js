@@ -58,3 +58,23 @@ test('database retry migration handles duplicate usage events after pause or sto
     'Duplicate usage retries must be resolved before checking the current session state'
   );
 });
+
+test('new creator session closes previous active sessions and uses consistent lock order', () => {
+  const migration = fs.readFileSync(
+    path.join(
+      __dirname,
+      '..',
+      'supabase',
+      'migrations',
+      '20261207020214_serialize_member_video_sessions_and_usage.sql'
+    ),
+    'utf8'
+  );
+
+  assert.match(migration, /status in \\(\s*'playing', 'paused'\\s*\\)/i);
+  assert.ok(
+    migration.indexOf('from public.vp_members') <
+      migration.indexOf('from public.vp_video_sessions'),
+    'Both start and usage functions must lock the member before its video session'
+  );
+});

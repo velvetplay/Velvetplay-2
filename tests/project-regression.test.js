@@ -81,3 +81,19 @@ test('new creator session closes previous active sessions and uses consistent lo
     'Both start and usage functions must lock the member before its video session'
   );
 });
+
+
+test('creator catalog is loaded before application logic and preserves configured data', () => {
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  const catalogPath = path.join(publicDir, 'assets', 'catalog.js');
+  const catalog = fs.readFileSync(catalogPath, 'utf8');
+  const catalogTag = html.indexOf('/assets/catalog.js');
+  const appTag = html.indexOf('/assets/app.js');
+
+  assert.ok(catalogTag >= 0 && appTag > catalogTag, 'Catalog must load before app.js');
+  assert.doesNotThrow(() => new vm.Script(catalog), 'Catalog script must parse');
+  assert.match(catalog, /const creators=\[/);
+  assert.match(catalog, /const creatorVideoUrls=\{/);
+  assert.match(catalog, /const packages=\[/);
+  assert.match(catalog, /minutes:15,price:50,hot:true/);
+});

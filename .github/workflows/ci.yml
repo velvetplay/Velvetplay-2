@@ -1,22 +1,26 @@
-
 name: VelvetPlay CI
 
 on:
   push:
     branches:
+      - main
       - feat/supabase-postgres-integration
       - refactor/velvetplay-quality-ux
   pull_request:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v4

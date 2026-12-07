@@ -129,8 +129,11 @@ test('temporary Safaricom result does not fail a pending payment', async () => {
     })
   });
 
+  const request = makeCallback();
+  request.body.Body.stkCallback.ResultCode = 1037;
+
   const res = makeResponse();
-  await handler(makeCallback(), res);
+  await handler(request, res);
 
   assert.equal(res.statusCode, 502);
   assert.equal(confirmationCalls, 0);

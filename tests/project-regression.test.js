@@ -71,7 +71,7 @@ test('new creator session closes previous active sessions and uses consistent lo
     'utf8'
   );
 
-  assert.match(migration, /status in \\(\s*'playing', 'paused'\\s*\\)/i);
+  assert.match(migration, /status in \(\s*'playing', 'paused'\s*\)/i);
   assert.ok(
     migration.indexOf('from public.vp_members') <
       migration.indexOf('from public.vp_video_sessions'),

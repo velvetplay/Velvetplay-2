@@ -129,6 +129,8 @@ const q=(document.getElementById("creatorSearch").value||"").trim().toLowerCase(
 const list=creators.filter(c=>(c.name+" "+c.country).toLowerCase().includes(q));
 document.getElementById("creatorGrid").innerHTML=list.length?list.map(cardMarkup).join(""):'<div class="empty">No creators found.</div>';
 document.getElementById("creatorCount").textContent=list.length+" creators";
+const profileCreatorCount=document.getElementById("profileCreatorCount");
+if(profileCreatorCount)profileCreatorCount.textContent=creators.length;
 }
 function renderCallCreators(){document.getElementById("callCreatorGrid").innerHTML=creators.map(cardMarkup).join("");}
 

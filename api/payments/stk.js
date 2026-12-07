@@ -30,6 +30,7 @@ function createStkHandler({
 } = {}) {
   return async (req, res) => {
     let paymentId = null;
+    let paymentCreated = false;
 
     try {
       if (req.method !== 'POST') {
@@ -142,6 +143,7 @@ function createStkHandler({
         seconds_credited: numericMinutes * 60,
         phone_number: normalizedPhone
       });
+      paymentCreated = true;
 
       // Initiate the production STK Push request.
       const response = await fetchImpl(
@@ -200,6 +202,18 @@ function createStkHandler({
         'M-Pesa STK initiation error:',
         error.message
       );
+
+      // Once a pending payment row exists, a network timeout or lost Daraja
+      // response is ambiguous: Safaricom may still have accepted the request.
+      // Return its reference so the browser can keep checking instead of
+      // inviting the customer to submit a duplicate STK prompt.
+      if (paymentCreated && paymentId) {
+        return res.status(202).json({
+          payment_id: paymentId,
+          status: 'pending',
+          message: 'The payment request outcome is not yet known. Do not send another prompt while we check it.'
+        });
+      }
 
       return res.status(500).json({
         error: 'Payment service temporarily unavailable'

@@ -124,3 +124,14 @@ test('pending M-Pesa attempts cannot be resubmitted after navigation or reload',
   assert.match(app, /restorePendingPayment\(\);/);
   assert.match(app, /paymentPollDelay=Math\.min\(20000/);
 });
+
+
+test('creator totals use the actual catalog size instead of a stale hard-coded number', () => {
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const catalog = fs.readFileSync(path.join(publicDir, 'assets', 'catalog.js'), 'utf8');
+
+  assert.match(html, /id="profileCreatorCount"/);
+  assert.match(app, /profileCreatorCount\.textContent=creators\.length/);
+  assert.match(catalog, /const creators=\[/);
+});

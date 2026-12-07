@@ -25,7 +25,7 @@ test('creator playlists retain sequential playback and one viewing-session flow'
     'utf8'
   );
 
-  assert.match(html, /activeCreatorPlaylist\s*=\s*Array\.isArray/);
+  assert.match(html, /const playlist=Array\.isArray\(configuredVideos\)/);
   assert.match(html, /activeCreatorPlaylistIndex\+\+/);
   assert.match(html, /handleCreatorEnded/);
   assert.match(html, /startCreatorVideoClip/);

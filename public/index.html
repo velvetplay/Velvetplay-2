@@ -1112,8 +1112,9 @@ video.src=activeCreatorPlaylist[activeCreatorPlaylistIndex];
 creatorPlayer.reset();
 status.className="video-status";
 status.textContent=activeCreatorPlaylistIndex===0?"Loading video...":"Loading next video...";
+if(!activeVideoSessionId){
 let session;
-try{session=await enqueueVideoEvent({action:"start",creator:currentCreator.name});}
+try{session=await enqueueVideoEvent({action:"start",creator:activeCreatorVideo.name});}
 catch(error){
 stopViewerCamera();
 status.className="video-status error";
@@ -1121,6 +1122,7 @@ status.textContent=(error&&error.message)||"Could not start the video. Tap play 
 creatorPlayer.needTap(true);return;
 }
 activeVideoSessionId=session.video_session_id;
+}
 creatorPlayer.play();
 }
 function handleCreatorTimeUpdate(){
@@ -1172,8 +1174,19 @@ async function handleCreatorEnded(){
 if(playlistAdvanceInProgress)return;
 playlistAdvanceInProgress=true;
 const id=activeVideoSessionId;
+const hasNext=Boolean(activeCreatorVideo&&activeCreatorPlaylistIndex+1<activeCreatorPlaylist.length&&availableViewingSeconds()>0);
+if(id&&hasNext){
+try{
+await flushPendingVideoUsage(id);
+}catch(error){
+const status=document.getElementById("videoStatus");
+status.className="video-status error";
+status.textContent="Usage could not be synchronized. Playback has stopped safely.";
+playlistAdvanceInProgress=false;
+return;
+}
+}else if(id){
 activeVideoSessionId=null;
-if(id){
 pendingVideoStopSessionId=id;
 const stopped=await stopVideoSession(id);
 if(!stopped){
@@ -1187,7 +1200,7 @@ pendingVideoSeconds=0;
 pendingVideoSessionId=null;
 pendingVideoEvent=null;
 }
-if(activeCreatorVideo&&activeCreatorPlaylistIndex+1<activeCreatorPlaylist.length&&availableViewingSeconds()>0){
+if(hasNext){
 activeCreatorPlaylistIndex++;
 playlistAdvanceInProgress=false;
 await startCreatorVideoClip();

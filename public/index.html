@@ -776,6 +776,7 @@ let pendingVideoStopSessionId=null;
 let lastVideoTime=0;
 let pendingVideoSeconds=0;
 let pendingVideoEvent=null;
+let pendingVideoFlushPromise=null;
 let videoRequestQueue=Promise.resolve();
 let activeCreatorPlaylist=[];
 let activeCreatorPlaylistIndex=0;
@@ -803,6 +804,9 @@ return next;
 function flushPendingVideoUsage(sessionId=activeVideoSessionId){
 if(!sessionId)return Promise.resolve();
 if(pendingVideoSessionId&&pendingVideoSessionId!==sessionId)return Promise.reject(new Error("Video usage belongs to another session."));
+if(pendingVideoFlushPromise)return pendingVideoFlushPromise.then(()=>flushPendingVideoUsage(sessionId));
+const flush=async()=>{
+while(true){
 if(!pendingVideoEvent){
 const seconds=Math.min(15,Math.floor(pendingVideoSeconds));
 if(seconds<1)return videoRequestQueue;
@@ -811,11 +815,17 @@ pendingVideoSessionId=sessionId;
 pendingVideoEvent={action:"usage",video_session_id:sessionId,seconds:seconds,idempotency_key:makeIdempotencyKey()};
 }
 const event=pendingVideoEvent;
-return enqueueVideoEvent(event).then(()=>{
+await enqueueVideoEvent(event);
 if(pendingVideoEvent===event)pendingVideoEvent=null;
-if(pendingVideoSeconds>=1)return flushPendingVideoUsage(sessionId);
+if(pendingVideoSeconds<1){
 if(!pendingVideoEvent)pendingVideoSessionId=null;
-});
+return;
+}
+}
+};
+const tracked=flush().finally(()=>{if(pendingVideoFlushPromise===tracked)pendingVideoFlushPromise=null;});
+pendingVideoFlushPromise=tracked;
+return tracked;
 }
 async function stopVideoSession(sessionId){
 if(!sessionId)return true;

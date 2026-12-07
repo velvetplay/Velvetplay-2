@@ -29,7 +29,7 @@
 <section id="page-videos" class="page active">
  <div class="hero"><h1>Meet your creators ✨</h1><p>Discover profiles and connect with your favourite creators.</p></div>
  <input id="creatorSearch" class="search" type="search" aria-label="Search creators by name or country" placeholder="Search creators..." oninput="renderCreators()">
- <div class="heading"><h2>Creators</h2><span class="muted" id="creatorCount" aria-live="polite">21 creators</span></div>
+ <div class="heading"><h2>Creators</h2><span class="muted" id="creatorCount" aria-live="polite">28 creators</span></div>
  <div id="creatorGrid" class="grid"></div>
 </section>
 <section id="page-calls" class="page">
@@ -38,7 +38,7 @@
 <section id="page-profile" class="page">
  <div class="hero"><h1>Your profile</h1><p>Manage your account and minutes.</p></div>
  <div class="panel"><div class="profile-top"><div style="font-size:38px">👤</div><div style="flex:1"><h3 id="profileName" style="margin:0 0 5px">Guest Member</h3><div class="muted">VelvetPlay member</div></div><button class="btn secondary" style="font-size:12px" onclick="editName()">Edit</button></div></div>
- <div class="stats"><div class="stat"><small>Minutes balance</small><strong id="minutesProfile">0</strong></div><div class="stat"><small>Creators</small><strong>21</strong></div></div>
+ <div class="stats"><div class="stat"><small>Minutes balance</small><strong id="minutesProfile">0</strong></div><div class="stat"><small>Creators</small><strong id="profileCreatorCount">28</strong></div></div>
  <div class="panel" style="margin-top:13px"><h3>Minutes</h3><p>Choose a package to add minutes to your account.</p><button class="btn primary" style="width:100%" onclick="showPage('packages')">Get minutes</button></div>
  <div class="panel"><h3>Recent activity</h3><div id="activityList" class="muted">No recent activity.</div></div>
 </section>

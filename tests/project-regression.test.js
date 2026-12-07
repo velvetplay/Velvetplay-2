@@ -135,3 +135,9 @@ test('creator totals use the actual catalog size instead of a stale hard-coded n
   assert.match(app, /profileCreatorCount\.textContent=creators\.length/);
   assert.match(catalog, /const creators=\[/);
 });
+
+
+test('updated application bundle uses a new cache-busting URL', () => {
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  assert.match(html, /\/assets\/app\.js\?v=20261208-1/);
+});

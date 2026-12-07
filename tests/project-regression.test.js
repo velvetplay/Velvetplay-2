@@ -112,3 +112,15 @@ test('standalone video player module loads before app and parses independently',
   assert.match(player, /function VelvetPlayer\(/);
   assert.match(player, /const VP_SPEEDS=/);
 });
+
+
+test('pending M-Pesa attempts cannot be resubmitted after navigation or reload', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+
+  assert.match(app, /if\(!selectedPackage\|\|paymentInProgress\|\|currentPaymentId\)return/);
+  assert.match(app, /if\(currentPaymentId\)\{/);
+  assert.match(app, /sessionStorage\.setItem\(PENDING_PAYMENT_STORAGE_KEY/);
+  assert.match(app, /function restorePendingPayment\(/);
+  assert.match(app, /restorePendingPayment\(\);/);
+  assert.match(app, /paymentPollDelay=Math\.min\(20000/);
+});

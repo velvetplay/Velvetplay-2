@@ -19,6 +19,8 @@ let currentCreator=null,minutesBalance=0,balanceSeconds=0,memberName="Guest Memb
 let creatorVideoHistoryOpen=false;
 let currentPaymentId=null,paymentTimer=null,selectedPackage=null,selectedMethod="mpesa",paymentInProgress=false;
 const activity=[];
+const PENDING_PAYMENT_STORAGE_KEY="velvetplay_pending_payment";
+let paymentPollDelay=5000;
 
 let creatorPlayer=null,promoPlayer=null;
 
@@ -567,8 +569,12 @@ function usdApprox(ksh){return "≈ $"+(ksh*0.00775).toFixed(2);}
 
 function buyPackage(index){
 if(!packages[index])return;
+if(currentPaymentId){
+paymentMessage("A payment is still pending. Wait for its result before starting another payment.","warning");
+return;
+}
 clearTimeout(paymentTimer);
-currentPaymentId=null;
+clearStoredPendingPayment();
 selectedPackage=packages[index];selectedMethod="mpesa";
 document.getElementById("checkoutMinutes").textContent=selectedPackage.minutes+" Minutes";
 document.getElementById("checkoutPrice").textContent="Ksh "+selectedPackage.price.toFixed(2);
@@ -619,7 +625,7 @@ function paymentMessage(text,type=""){
 const el=document.getElementById("paymentMessage");el.className="message "+type;el.textContent=text;
 }
 async function sendStkPrompt(){
-if(!selectedPackage||paymentInProgress)return;
+if(!selectedPackage||paymentInProgress||currentPaymentId)return;
 const phone=normalizeKenyanPhone(document.getElementById("phoneNumber").value);
 if(!phone){document.getElementById("authMessage").textContent="Enter a valid phone number first.";return;}
 paymentInProgress=true;
@@ -637,16 +643,61 @@ const data=await response.json().catch(()=>({}));
 if(!response.ok)throw new Error(data.message||data.error||"Could not start payment.");
 currentPaymentId=data.payment_id||data.paymentId||data.id;
 if(!currentPaymentId)throw new Error("No payment reference was returned by the server.");
-document.getElementById("authMessage").textContent="Payment request sent. Check your phone and enter your M-Pesa PIN on the official prompt.";
+paymentPollDelay=5000;
+savePendingPayment();
+document.getElementById("authMessage").textContent=data.message||"Payment request sent. Check your phone and enter your M-Pesa PIN on the official prompt.";
 addActivity("Payment request · KSh "+selectedPackage.price);
+button.textContent="Payment pending…";
 checkPayment(selectedPackage);
 }catch(error){
 document.getElementById("authMessage").textContent=(error.message||"Payment failed.")+" No minutes have been added.";
 }
-finally{paymentInProgress=false;button.disabled=false;button.textContent="Send Prompt";}
+finally{
+paymentInProgress=false;
+if(!currentPaymentId){button.disabled=false;button.textContent="Send Prompt";}
+}
+}
+function savePendingPayment(){
+try{
+sessionStorage.setItem(PENDING_PAYMENT_STORAGE_KEY,JSON.stringify({
+id:currentPaymentId,
+minutes:selectedPackage?.minutes,
+price:selectedPackage?.price,
+phone:normalizeKenyanPhone(document.getElementById("phoneNumber").value)
+}));
+}catch(error){}
+}
+function clearStoredPendingPayment(){try{sessionStorage.removeItem(PENDING_PAYMENT_STORAGE_KEY);}catch(error){}}
+function finishPendingPayment(){
+clearTimeout(paymentTimer);
+currentPaymentId=null;
+clearStoredPendingPayment();
+const button=document.getElementById("sendPromptButton");
+if(button){button.disabled=false;button.textContent="Send Prompt";}
+}
+function restorePendingPayment(){
+try{
+const saved=JSON.parse(sessionStorage.getItem(PENDING_PAYMENT_STORAGE_KEY)||"null");
+if(!saved||typeof saved.id!=="string"||!saved.id)return;
+currentPaymentId=saved.id;
+selectedPackage={minutes:Number(saved.minutes),price:Number(saved.price)};
+if(!Number.isFinite(selectedPackage.minutes)||!Number.isFinite(selectedPackage.price))return;
+document.getElementById("phoneNumber").value=saved.phone||"";
+document.getElementById("checkoutMinutes").textContent=selectedPackage.minutes+" Minutes";
+document.getElementById("checkoutPrice").textContent="Ksh "+selectedPackage.price.toFixed(2);
+document.getElementById("paymentAmount").textContent="Ksh "+selectedPackage.price.toFixed(2);
+document.getElementById("authAmount").textContent="KES "+selectedPackage.price;
+document.getElementById("authPhone").textContent=saved.phone||"Your registered phone";
+document.getElementById("sendPromptButton").disabled=true;
+document.getElementById("sendPromptButton").textContent="Payment pending…";
+document.getElementById("authMessage").textContent="Checking your previous payment request. Do not send another prompt while it is pending.";
+showPayScreen("authorizeScreen");
+paymentPollDelay=5000;
+checkPayment(selectedPackage);
+}catch(error){}
 }
 async function checkPayment(pkg){
-clearTimeout(paymentTimer);if(!currentPaymentId||!pkg)return;
+clearTimeout(paymentTimer);if(!currentPaymentId)return;
 const paymentId=currentPaymentId;
 try{
 const response=await fetch("/api/payments/"+encodeURIComponent(paymentId),{credentials:"include"});
@@ -662,14 +713,21 @@ if(Number.isFinite(balance))balanceSeconds=Math.max(0,balance);
 }
 updateMinutes();
 document.getElementById("authMessage").textContent="Payment confirmed. Your minutes balance has been refreshed.";
-addActivity("Payment confirmed");return;
+addActivity("Payment confirmed");
+finishPendingPayment();
+return;
 }
 if(["failed","cancelled","canceled","rejected","expired"].includes(status)){
-document.getElementById("authMessage").textContent="Payment was not completed. Please try again.";return;
+document.getElementById("authMessage").textContent="Payment was not completed. Please try again.";
+finishPendingPayment();
+return;
 }
 }
 }catch(e){}
-if(currentPaymentId===paymentId)paymentTimer=setTimeout(()=>checkPayment(pkg),4000);
+if(currentPaymentId===paymentId){
+paymentTimer=setTimeout(()=>checkPayment(pkg),paymentPollDelay);
+paymentPollDelay=Math.min(20000,Math.round(paymentPollDelay*1.5));
+}
 }
 
 async function refreshMember(){
@@ -724,3 +782,4 @@ video.addEventListener("error",handleCreatorError);
 renderCreators();renderCallCreators();renderPackages();updateMinutes();refreshMember();
 createPlayers();bindCreatorVideoEvents();
 initializePromoVideo();
+restorePendingPayment();

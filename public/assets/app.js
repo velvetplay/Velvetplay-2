@@ -165,7 +165,7 @@ if(profileCreatorCount)profileCreatorCount.textContent=creators.length;
 function renderCallCreators(){document.getElementById("callCreatorGrid").innerHTML=creators.map(cardMarkup).join("");}
 
 function showPage(page){
-if(!handlingVelvetPopstate)pushVelvetRoute(page,null);
+if(!handlingVelvetPopstate){if(velvetRoute.overlay==="call"||velvetRoute.overlay==="video"){velvetRoute={page:page,overlay:null};history.replaceState({velvetPlay:true,page:page,overlay:null},"",location.pathname+location.search);}else pushVelvetRoute(page,null);}
 if(creatorPlayer)creatorPlayer.exitFs();creatorVideoHistoryOpen=false;stopCreatorVideo(false);
 document.getElementById("callScreen").classList.remove("show","watching");document.body.style.overflow="";
 document.getElementById("promoScreen").classList.remove("show");hidePayScreens();setVisiblePage(page);
@@ -375,7 +375,7 @@ status.textContent="Could not finish syncing the previous video session. Try aga
 area.classList.add("show");
 return;
 }
-if(!creatorVideoHistoryOpen){pushVelvetRoute("videos","video");creatorVideoHistoryOpen=true;}
+if(!creatorVideoHistoryOpen){if(velvetRoute.overlay==="call"){velvetRoute={page:"videos",overlay:null};history.replaceState({velvetPlay:true,page:"videos",overlay:null},"",location.pathname+location.search);}pushVelvetRoute("videos","video");creatorVideoHistoryOpen=true;}
 activeCreatorVideo=currentCreator;
 pendingVideoSeconds=0;
 pendingVideoEvent=null;

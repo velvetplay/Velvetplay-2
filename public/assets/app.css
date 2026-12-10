@@ -747,7 +747,7 @@ button{transition:background-color .2s ease,border-color .2s ease,box-shadow .2s
 #page-packages .packages-title{font-family:"Inter",ui-sans-serif,system-ui,sans-serif;font-size:clamp(25px,6vw,34px);font-weight:800;line-height:1.15;margin:8px 0 10px;color:#F5F2ED}
 #page-packages .packages-title:before{content:"PRICING PLANS";display:block;width:max-content;margin:0 auto 22px;padding:8px 15px;border-radius:30px;border:1px solid rgba(225,29,46,.35);background:rgba(139,13,26,.22);color:#F0A0AD;font-size:12px;letter-spacing:.09em}
 #page-packages .packages-subtitle{font-size:14px;line-height:1.5;margin:0 auto 18px;max-width:340px;color:#B8B0AA}
-#page-packages .packages-subtitle:after{content:"Instant connection, transparent rates. No hidden fees.";display:block}
+#page-packages .packages-subtitle:after{content:"Buy Minutes, Instant Connection. Join Us Live Now!";display:block}
 #page-packages .packages-subtitle{font-size:0}
 #page-packages .packages-subtitle:after{font-size:14px}
 #page-packages .sheet-close{top:12px;right:0;width:36px;height:36px;font-size:22px;border-radius:50%}

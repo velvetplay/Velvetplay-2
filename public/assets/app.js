@@ -312,7 +312,7 @@ await startViewerCamera();
 }
 
 function startCall(index){
-if(!handlingVelvetPopstate)pushVelvetRoute("calls","call");
+if(!handlingVelvetPopstate){const activePage=document.querySelector(".page.active");const page=activePage?activePage.id.replace("page-",""):"videos";pushVelvetRoute(page,"call");}
 currentCreator=creators[index]||creators[0];const src=driveImage(currentCreator.image);
 document.getElementById("callAvatar").src=src;document.getElementById("callBackdrop").src=src;
 document.getElementById("callName").textContent=currentCreator.name;

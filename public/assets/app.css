@@ -546,3 +546,195 @@ button:focus-visible,input:focus-visible,.search:focus-visible{outline:2px solid
  .primary,.green-button,.video-buy-bottom,.camera{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}
  .primary:hover,.green-button:hover,.video-buy-bottom:hover{box-shadow:0 0 26px #A855F766,0 8px 25px #0005}
 }
+
+
+/* ===== VelvetPlay Dark Crimson Luxury theme (visual-only override) ===== */
+:root{
+  color-scheme:dark;
+  --bg:#0B0B0B;
+  --panel:#151515;
+  --surface:#151515;
+  --accent:#8B0D1A;
+  --accent-hover:#B01224;
+  --live:#E11D2E;
+  --text:#F5F2ED;
+  --muted:#B8B0AA;
+  --pink:#E7A6C2;
+  --purple:#A78BBE;
+  --green:#32C783;
+  --red:#E11D2E;
+  --navy:#171318;
+  --orange:#C58B72;
+  --surface-raised:#21191D;
+  --line:rgba(245,242,237,.10);
+  --focus:#E36A82;
+}
+html,body{background:var(--bg);color:var(--text);color-scheme:dark}
+body{
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(139,13,26,.16),transparent 34%),
+    radial-gradient(ellipse at 100% 8%,rgba(139,13,26,.12),transparent 32%),
+    var(--bg);
+  color:var(--text);
+  font-family:"Inter",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+.app{background:linear-gradient(180deg,#100D10 0%,#0B0B0B 62%,#0B0B0B 100%)}
+header,.bottom-nav{
+  background:rgba(11,11,11,.94);
+  border-color:var(--line);
+  box-shadow:0 8px 28px rgba(0,0,0,.28);
+}
+.brand,.heading h2,.hero h1,.packages-title,.pay-head{color:var(--text)}
+.brand span{color:var(--accent-hover)}
+.balance{
+  background:linear-gradient(135deg,#21191D,#151515);
+  border:1px solid rgba(245,242,237,.13);
+  color:var(--text);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 5px 18px #0005;
+}
+.balance b{color:var(--text)}
+.btn{border-radius:10px;color:var(--text)}
+.primary,.video-buy,.video-buy-bottom,.green-button{
+  background:linear-gradient(120deg,var(--accent),#720A16 58%,#5D0912);
+  color:var(--text);
+  border:1px solid rgba(245,242,237,.12);
+  box-shadow:0 5px 18px rgba(139,13,26,.24),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.secondary{background:#21191D;border:1px solid rgba(245,242,237,.15);color:var(--text)}
+.page{color:var(--text)}
+.hero{
+  background:linear-gradient(135deg,#28151A 0%,#1B1517 58%,#151515 100%);
+  border:1px solid rgba(245,242,237,.10);
+  box-shadow:0 12px 30px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.hero h1,.packages-title,.pay-head,.call-name{
+  font-family:"Cormorant Garamond","Playfair Display",Georgia,serif;
+  font-weight:600;
+  line-height:1.1;
+}
+.hero p{color:#D6CECA}
+.search,.panel,.stat,.notice,.empty{
+  background:linear-gradient(145deg,#1B1718,#151515);
+  border:1px solid var(--line);
+  color:var(--text);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.025),0 7px 20px rgba(0,0,0,.18);
+}
+.search{border-radius:13px}
+.search::placeholder,.muted{color:var(--muted)}
+.search:focus,.phone-input-wrap:focus-within{border-color:var(--accent-hover);box-shadow:0 0 0 3px rgba(176,18,36,.22)}
+.creator-card{
+  background:linear-gradient(155deg,#21191D,#151515);
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:0 8px 22px rgba(0,0,0,.34);
+}
+.creator-card:hover{border-color:rgba(176,18,36,.72);box-shadow:0 10px 25px rgba(0,0,0,.4),0 0 16px rgba(139,13,26,.18)}
+.creator-photo{background:linear-gradient(145deg,#321A20,#151515)}
+.creator-card:after{background:linear-gradient(180deg,transparent 42%,rgba(5,5,5,.26) 60%,rgba(5,5,5,.96) 100%)}
+.live,.age{background:rgba(12,10,10,.88);border:1px solid rgba(245,242,237,.14);color:var(--text);backdrop-filter:blur(10px)}
+.live{letter-spacing:.08em;text-transform:uppercase}
+.live .dot.online,.dot.online{background:var(--live);box-shadow:0 0 9px rgba(225,29,46,.65)}
+.live .dot.online{animation:velvetLivePulse 1.8s ease-in-out infinite}
+@keyframes velvetLivePulse{0%,100%{box-shadow:0 0 0 0 rgba(225,29,46,.42)}50%{box-shadow:0 0 0 5px rgba(225,29,46,0)}}
+.offline{background:#88817D;box-shadow:none}
+.creator-meta{color:#D0C8C2}
+.camera{background:linear-gradient(145deg,#F5F2ED,#D8C9C5);border:1px solid #fff;box-shadow:0 4px 14px #0007}
+.camera svg{fill:var(--accent)}
+.bottom-nav{border-top:1px solid var(--line)}
+.nav-btn{color:#B8B0AA}
+.nav-btn.active{color:var(--text);background:linear-gradient(135deg,rgba(139,13,26,.42),rgba(80,12,21,.3));box-shadow:inset 0 0 0 1px rgba(176,18,36,.35)}
+.panel h3,.stat strong{color:var(--text)}
+.stats .stat small,.panel p{color:var(--muted)}
+.good{color:#55D99A}
+.error{color:#FF9AA5}
+.notice{color:#E9E1DC}
+.footer{color:#9C928D}
+
+/* Package sheet: retain the existing layout, remove its forced light surfaces. */
+#page-packages{background:#0B0B0B;color:var(--text)}
+.packages-head{background:linear-gradient(180deg,#191315,#0B0B0B);color:var(--text)}
+.packages-title{color:var(--text)}
+.packages-subtitle,#page-packages .payment-note{color:#B8B0AA}
+.sheet-handle{background:linear-gradient(90deg,#64101B,var(--accent-hover))}
+.sheet-close{background:#21191D;color:var(--text);border:1px solid var(--line)}
+.package-divider{background:rgba(176,18,36,.55)}
+.package-card{
+  background:linear-gradient(155deg,#2A171C 0%,#1B1517 58%,#121212 100%);
+  color:var(--text);
+  border:1px solid rgba(245,242,237,.14);
+  border-radius:16px;
+  box-shadow:0 10px 24px #0006,inset 0 1px 0 rgba(255,255,255,.04);
+}
+.package-card:hover{border-color:rgba(176,18,36,.78);box-shadow:0 10px 24px #0006,0 0 15px rgba(139,13,26,.16)}
+.package-camera{background:radial-gradient(circle at 35% 25%,#54232D,#211316);border:2px solid #A83A49;color:#F5DCE0;box-shadow:0 0 14px rgba(139,13,26,.24)}
+.package-camera svg{fill:#F5DCE0}
+.package-price{background:linear-gradient(110deg,#8B0D1A,#650A14 70%,#4D0810);color:#FFF8F5}
+.package-usd{color:#F0D9D8}
+.hot-badge{background:linear-gradient(135deg,#E8B9A6,#C88770);color:#28110F;box-shadow:0 4px 14px rgba(200,135,112,.25)}
+#page-packages .back-packages{background:linear-gradient(110deg,var(--accent),#650A14);color:var(--text);border:1px solid rgba(245,242,237,.12);box-shadow:0 6px 18px rgba(139,13,26,.25)}
+#page-packages .message{color:var(--text)}
+
+/* Checkout, phone entry and authorization use the same dark brand system. */
+.pay-page{background:radial-gradient(ellipse at top right,rgba(139,13,26,.20) 0%,transparent 42%),#0B0B0B;color:var(--text)}
+.pay-head{color:var(--text)}
+.pay-back{background:#21191D;border:1px solid var(--line);color:var(--text)}
+.pay-card,.auth-card{background:linear-gradient(145deg,#20181B,#151515);border:1px solid var(--line);box-shadow:0 12px 30px #0006,inset 0 1px 0 rgba(255,255,255,.035)}
+.pay-label,.method-title,.total-row,.amount-due,.format-note,.small-note{color:#B8B0AA}
+.minutes-pill{background:linear-gradient(135deg,#2B171C,#1A1516);border:1px solid rgba(176,18,36,.55);color:var(--text)}
+.minutes-pill svg{fill:#F5DCE0}
+.method{background:#1B1718;border:1px solid rgba(245,242,237,.16);color:#E8E0DB}
+.method.selected{border-color:var(--accent-hover);background:#2A151A;color:#FFF1F1;box-shadow:0 0 16px rgba(139,13,26,.18)}
+.method.selected .radio{border-color:var(--accent-hover)}
+.method.selected .radio:after{background:var(--accent-hover)}
+.total-price,.amount-big{color:var(--text)}
+.phone-box,.phone-input-wrap{background:#171516;border:1px solid rgba(245,242,237,.16)}
+.phone-input{color:var(--text)}
+.phone-input::placeholder{color:#A69C97}
+.auth-step{color:#D0C8C2;border-color:rgba(245,242,237,.12)}
+.auth-step b{color:var(--text)}
+.auth-dot{background:var(--accent-hover);box-shadow:0 0 12px rgba(176,18,36,.42)}
+.pay-message{color:#E9E1DC}
+.pay-page .good{color:#55D99A}
+.pay-page .error{color:#FF9AA5}
+
+/* Calls and player overlays retain semantic answer/decline colours. */
+.call-screen{background:#0B0B0B}
+.call-shade{background:linear-gradient(180deg,#08060666,#10090B70 52%,#080606D9)}
+.call-close{background:#21191DCC;border-color:var(--line);color:var(--text)}
+.call-avatar{border-color:#B45B69;box-shadow:0 0 22px rgba(139,13,26,.38)}
+.avatar-wrap:before,.avatar-wrap:after{border-color:#B45B6988}
+.call-top,.call-label,.call-action-label{color:#E0D8D3}
+.ringing{color:#F0B5BC}
+.ringing-dot{background:var(--live);box-shadow:0 0 12px rgba(225,29,46,.6)}
+.video-top .video-creator,.video-top .video-minutes,.video-top .video-fullscreen{background:rgba(12,10,10,.90);border-color:rgba(245,242,237,.16);color:var(--text);backdrop-filter:blur(12px)}
+.video-minutes b{color:var(--text)}
+.video-status,.promo-note{background:rgba(15,13,13,.94);border-color:rgba(245,242,237,.18);color:var(--text);backdrop-filter:blur(14px)}
+.video-feedback .video-status{background:linear-gradient(145deg,#26171B,#171314);border-color:rgba(176,18,36,.48);color:var(--text)}
+.video-feedback .video-status.insufficient:before{color:#F0B5BC}
+.viewer-camera-pip{border-color:#B45B69;box-shadow:0 8px 24px #0009,0 0 14px rgba(139,13,26,.18)}
+.vp-fill,.vp-thumb{background:var(--accent-hover)}
+.vp-thumb{box-shadow:0 0 0 3px rgba(176,18,36,.28),0 0 10px rgba(176,18,36,.42)}
+.vp-vol{accent-color:var(--accent-hover)}
+.vp-menu{background:rgba(15,13,13,.98);border:1px solid rgba(176,18,36,.48);box-shadow:0 12px 30px #0009;backdrop-filter:blur(16px)}
+.vp-menu button[aria-checked=true]{color:#F0B5BC}
+.vp-sound{background:linear-gradient(120deg,var(--accent),#650A14);color:var(--text);box-shadow:0 8px 22px rgba(139,13,26,.36)}
+.video-buy-bottom{background:linear-gradient(120deg,var(--accent),#650A14);color:var(--text);box-shadow:0 6px 20px rgba(139,13,26,.30)}
+button:focus-visible,input:focus-visible,.search:focus-visible,.vp-seek:focus-visible{outline:2px solid #F0A0AD;outline-offset:3px}
+button:disabled{opacity:.62}
+::selection{background:var(--accent);color:#fff}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:#0B0B0B}
+::-webkit-scrollbar-thumb{background:#54232D;border-radius:20px;border:2px solid #0B0B0B}
+::-webkit-scrollbar-thumb:hover{background:var(--accent-hover)}
+a{color:var(--text)}
+a:hover{color:#F0A0AD}
+button,input{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button{transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease,color .2s ease,filter .2s ease}
+.primary:hover,.green-button:hover,.video-buy:hover,.video-buy-bottom:hover{background:var(--accent-hover);box-shadow:0 0 22px rgba(139,13,26,.32)}
+@media(hover:hover) and (pointer:fine){
+ .creator-card{transition:border-color .2s ease,box-shadow .2s ease}
+ .creator-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .live .dot.online{animation:none}
+}

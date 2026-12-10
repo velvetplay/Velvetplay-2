@@ -121,7 +121,7 @@
 
 <!-- Enter phone number -->
 <div id="paymentScreen" class="pay-page">
- <div class="pay-head"><button class="pay-back" onclick="showPayScreen('checkoutScreen')" aria-label="Back">←</button>Payment</div>
+ <div class="pay-head"><button class="pay-back" onclick="backToPayScreen('checkoutScreen')" aria-label="Back">←</button>Payment</div>
  <div class="amount-due">AMOUNT DUE</div><div class="amount-big" id="paymentAmount">Ksh 100.00</div>
  <div class="phone-box">
   <div class="phone-input-wrap"><span class="phone-prefix">🇰🇪 +254</span><input id="phoneNumber" class="phone-input" type="tel" inputmode="numeric" maxlength="13" placeholder="M-Pesa number" autocomplete="tel" aria-label="M-Pesa phone number"></div>
@@ -133,7 +133,7 @@
 
 <!-- Authorize payment -->
 <div id="authorizeScreen" class="pay-page">
- <div class="pay-head"><button class="pay-back" onclick="showPayScreen('paymentScreen')" aria-label="Back">←</button><span style="font-size:clamp(19px,5vw,28px)">Authorize Payment</span></div>
+ <div class="pay-head"><button class="pay-back" onclick="backToPayScreen('paymentScreen')" aria-label="Back">←</button><span style="font-size:clamp(19px,5vw,28px)">Authorize Payment</span></div>
  <div class="auth-card">
   <div class="auth-step"><span class="auth-dot"></span><span>You will receive an M-Pesa prompt from <b>Velvet Play</b> of <b id="authAmount">KES 100</b></span></div>
   <div class="auth-step"><span class="auth-dot"></span><span>Ensure your phone <b id="authPhone">2547XXXXXXXX</b> is active and reachable</span></div>
@@ -148,6 +148,6 @@
 
 <script defer src="/assets/catalog.js?v=20261207-3"></script>
 <script defer src="/assets/player.js?v=20261207-3"></script>
-<script defer src="/assets/app.js?v=20261208-1"></script>
+<script defer src="/assets/app.js?v=20261211-audit-1"></script>
 </body>
 </html>

@@ -791,3 +791,36 @@ button{transition:background-color .2s ease,border-color .2s ease,box-shadow .2s
 .live .dot.online{animation:velvetStatusPulse 1.8s ease-in-out infinite}
 @keyframes velvetStatusPulse{0%,100%{box-shadow:0 0 0 0 rgba(22,184,91,.42)}50%{box-shadow:0 0 0 5px rgba(22,184,91,0)}}
 @media(prefers-reduced-motion:reduce){.live .dot.online{animation:none}}
+
+
+/* Incoming-call visual refinement: vivid controls and a more visible creator backdrop. */
+.call-backdrop{
+  filter:blur(7px) brightness(.40) saturate(.88);
+  transform:scale(1.045);
+}
+.call-shade{
+  background:linear-gradient(180deg,rgba(8,6,8,.28) 0%,rgba(12,8,10,.30) 48%,rgba(5,4,6,.76) 100%);
+}
+.call-action.decline{
+  background:linear-gradient(145deg,#FF3157 0%,#FF1744 58%,#D90032 100%);
+  box-shadow:0 10px 30px rgba(255,23,68,.32),0 0 22px rgba(255,23,68,.24);
+  animation:declineVividPulse 1.8s ease-in-out infinite;
+  animation-delay:.2s;
+}
+.call-action.answer{
+  background:linear-gradient(145deg,#35E887 0%,#16B85B 58%,#0C9145 100%);
+  box-shadow:0 10px 30px rgba(22,184,91,.34),0 0 22px rgba(22,184,91,.26);
+  animation:answerVividPulse 1.8s ease-in-out infinite;
+  animation-delay:.85s;
+}
+@keyframes declineVividPulse{
+  0%,100%{transform:scale(1);box-shadow:0 8px 24px rgba(255,23,68,.25),0 0 16px rgba(255,23,68,.20)}
+  50%{transform:scale(1.055);box-shadow:0 12px 34px rgba(255,23,68,.42),0 0 30px rgba(255,23,68,.38)}
+}
+@keyframes answerVividPulse{
+  0%,100%{transform:scale(1);box-shadow:0 8px 24px rgba(22,184,91,.26),0 0 16px rgba(22,184,91,.20)}
+  50%{transform:scale(1.055);box-shadow:0 12px 34px rgba(22,184,91,.44),0 0 30px rgba(22,184,91,.38)}
+}
+@media(prefers-reduced-motion:reduce){
+  .call-action.decline,.call-action.answer{animation:none}
+}

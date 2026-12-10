@@ -17,6 +17,36 @@ return "https://drive.google.com/thumbnail?id="+encodeURIComponent(value)+"&sz=w
 
 let currentCreator=null,minutesBalance=0,balanceSeconds=0,memberName="Guest Member";
 let creatorVideoHistoryOpen=false;
+let velvetRoute={page:"videos",overlay:null};
+let handlingVelvetPopstate=false;
+function pushVelvetRoute(page,overlay=null){
+ velvetRoute={page:page||"videos",overlay:overlay||null};
+ history.pushState({velvetPlay:true,page:velvetRoute.page,overlay:velvetRoute.overlay},"",location.pathname+location.search+(overlay==="video"?"#watching":""));
+}
+function setVisiblePage(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const section=document.getElementById("page-"+page);if(section)section.classList.add("active");
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+ const nav=document.getElementById("nav-"+page);if(nav)nav.classList.add("active");
+ if(page==="packages")renderPackages();if(page==="profile")renderProfile();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function restoreVelvetRoute(route){
+ handlingVelvetPopstate=true;
+ const target=route&&route.velvetPlay?{page:route.page||"videos",overlay:route.overlay||null}:{page:"videos",overlay:null};
+ const wasVideo=creatorVideoHistoryOpen||document.getElementById("callScreen")?.classList.contains("watching");
+ creatorVideoHistoryOpen=false;if(creatorPlayer)creatorPlayer.exitFs();if(wasVideo)stopCreatorVideo(false);
+ document.getElementById("callScreen").classList.remove("show","watching");document.body.style.overflow="";
+ document.getElementById("promoScreen").classList.remove("show");
+ const promo=document.getElementById("freePromoVideo");if(promo){promo.pause();promo.removeAttribute("src");promo.load();}
+ hidePayScreens();setVisiblePage(target.page);
+ if(target.overlay==="call"){document.getElementById("callScreen").classList.add("show");document.body.style.overflow="hidden";}
+ else if(["checkout","payment","authorize"].includes(target.overlay)){
+  const id=target.overlay==="checkout"?"checkoutScreen":target.overlay==="payment"?"paymentScreen":"authorizeScreen";
+  document.getElementById(id).classList.add("show");
+ }
+ velvetRoute=target;handlingVelvetPopstate=false;
+}
 let currentPaymentId=null,paymentTimer=null,selectedPackage=null,selectedMethod="mpesa",paymentInProgress=false;
 const activity=[];
 const PENDING_PAYMENT_STORAGE_KEY="velvetplay_pending_payment";
@@ -135,19 +165,14 @@ if(profileCreatorCount)profileCreatorCount.textContent=creators.length;
 function renderCallCreators(){document.getElementById("callCreatorGrid").innerHTML=creators.map(cardMarkup).join("");}
 
 function showPage(page){
-closeCall();hidePayScreens();
-document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-const section=document.getElementById("page-"+page);if(section)section.classList.add("active");
-document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
-const nav=document.getElementById("nav-"+page);if(nav)nav.classList.add("active");
-if(page==="packages")renderPackages();if(page==="profile")renderProfile();
-window.scrollTo({top:0,behavior:"smooth"});
+if(!handlingVelvetPopstate)pushVelvetRoute(page,null);
+if(creatorPlayer)creatorPlayer.exitFs();creatorVideoHistoryOpen=false;stopCreatorVideo(false);
+document.getElementById("callScreen").classList.remove("show","watching");document.body.style.overflow="";
+document.getElementById("promoScreen").classList.remove("show");hidePayScreens();setVisiblePage(page);
 }
 function showCallsPage(){
-hidePayScreens();document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-document.getElementById("page-calls").classList.add("active");
-document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
-document.getElementById("nav-calls").classList.add("active");renderCallCreators();
+if(!handlingVelvetPopstate)pushVelvetRoute("calls",null);
+hidePayScreens();setVisiblePage("calls");renderCallCreators();
 let i=Math.floor(Math.random()*creators.length);
 if(currentCreator&&creators.length>1&&creators[i]===currentCreator)i=(i+1)%creators.length;
 startCall(i);
@@ -287,6 +312,7 @@ await startViewerCamera();
 }
 
 function startCall(index){
+if(!handlingVelvetPopstate)pushVelvetRoute("calls","call");
 currentCreator=creators[index]||creators[0];const src=driveImage(currentCreator.image);
 document.getElementById("callAvatar").src=src;document.getElementById("callBackdrop").src=src;
 document.getElementById("callName").textContent=currentCreator.name;
@@ -294,13 +320,9 @@ document.getElementById("callScreen").classList.add("show");document.body.style.
 addActivity("Incoming call · "+currentCreator.name);
 }
 function closeCall(fromPopState=false){
-if(creatorVideoHistoryOpen){
-creatorVideoHistoryOpen=false;
-if(!fromPopState)history.back();
-}
-if(creatorPlayer)creatorPlayer.exitFs();
-stopCreatorVideo(false);
-document.getElementById("callScreen").classList.remove("show");document.body.style.overflow="";
+if(!fromPopState&&!handlingVelvetPopstate&&velvetRoute.overlay){history.back();return;}
+creatorVideoHistoryOpen=false;if(creatorPlayer)creatorPlayer.exitFs();stopCreatorVideo(false);
+document.getElementById("callScreen").classList.remove("show","watching");document.body.style.overflow="";
 }
 function finishCall(action){
 if(action==="answered"){
@@ -353,10 +375,7 @@ status.textContent="Could not finish syncing the previous video session. Try aga
 area.classList.add("show");
 return;
 }
-if(!creatorVideoHistoryOpen){
-history.pushState({velvetPlayOverlay:"creator-video"},"", "#watching");
-creatorVideoHistoryOpen=true;
-}
+if(!creatorVideoHistoryOpen){pushVelvetRoute("videos","video");creatorVideoHistoryOpen=true;}
 activeCreatorVideo=currentCreator;
 pendingVideoSeconds=0;
 pendingVideoEvent=null;
@@ -599,8 +618,12 @@ document.getElementById("phoneNumber").value="";
 selectMethod("mpesa");showPayScreen("checkoutScreen");
 }
 function hidePayScreens(){document.querySelectorAll(".pay-page").forEach(el=>el.classList.remove("show"));}
-function showPayScreen(id){hidePayScreens();document.getElementById(id).classList.add("show");window.scrollTo(0,0);}
-function backFromCheckout(){hidePayScreens();showPage("packages");}
+function showPayScreen(id){
+const overlay=id==="checkoutScreen"?"checkout":id==="paymentScreen"?"payment":"authorize";
+if(!handlingVelvetPopstate)pushVelvetRoute("packages",overlay);
+hidePayScreens();document.getElementById(id).classList.add("show");window.scrollTo(0,0);
+}
+function backFromCheckout(){if(velvetRoute.overlay)history.back();else{hidePayScreens();showPage("packages");}}
 function selectMethod(method){
 selectedMethod=method;
 document.getElementById("methodMpesa").classList.toggle("selected",method==="mpesa");
@@ -772,10 +795,12 @@ function addActivity(text){
 activity.unshift(new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+" · "+text);
 if(activity.length>20)activity.pop();renderProfile();
 }
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeCall();hidePayScreens();}});
-window.addEventListener("popstate",()=>{
-if(creatorVideoHistoryOpen)closeCall(true);
-});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){
+if(document.fullscreenElement){document.exitFullscreen?.();return;}
+if(velvetRoute.overlay)history.back();else{closeCall(true);hidePayScreens();}
+}});
+history.replaceState({velvetPlay:true,page:"videos",overlay:null},"",location.pathname+location.search);
+window.addEventListener("popstate",event=>restoreVelvetRoute(event.state));
 document.addEventListener("visibilitychange",()=>{
 const video=document.getElementById("creatorVideo");
 if(document.hidden&&video&&!video.paused)video.pause();

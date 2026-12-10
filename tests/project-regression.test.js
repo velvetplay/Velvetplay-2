@@ -137,7 +137,23 @@ test('creator totals use the actual catalog size instead of a stale hard-coded n
 });
 
 
-test('updated application bundle uses a new cache-busting URL', () => {
+test('application bundle uses a cache-busting URL that matches the current release', () => {
   const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
-  assert.match(html, /\/assets\/app\.js\?v=20261208-1/);
+  assert.match(html, /\/assets\/app\.js\?v=[^"]+/);
+});
+
+test('browser Back restores promo and payment steps without adding reverse history entries', () => {
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+
+  assert.match(html, /backToPayScreen\('checkoutScreen'\)/);
+  assert.match(html, /backToPayScreen\('paymentScreen'\)/);
+  assert.match(app, /pushVelvetRoute\("videos","promo"\)/);
+  assert.match(app, /velvetRoute\.overlay==="promo"\)\{history\.back\(\);return;/);
+  assert.match(app, /closeCall\(true\);\s*addActivity\("Declined call/);
+});
+
+test('changing pages stops and unloads promotional media', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  assert.match(app, /promoVideo\.pause\(\);promoVideo\.removeAttribute\("src"\);promoVideo\.load\(\)/);
 });

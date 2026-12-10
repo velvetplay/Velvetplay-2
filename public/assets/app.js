@@ -41,6 +41,10 @@ function restoreVelvetRoute(route){
  const promo=document.getElementById("freePromoVideo");if(promo){promo.pause();promo.removeAttribute("src");promo.load();}
  hidePayScreens();setVisiblePage(target.page);
  if(target.overlay==="call"){document.getElementById("callScreen").classList.add("show");document.body.style.overflow="hidden";}
+ else if(target.overlay==="promo"){
+  const promoVideo=document.getElementById("freePromoVideo");
+  if(promoVideo&&freePromoVideoUrl){promoVideo.src=freePromoVideoUrl;document.getElementById("promoScreen").classList.add("show");document.body.style.overflow="hidden";if(promoPlayer){promoPlayer.reset();promoPlayer.play();}}
+ }
  else if(["checkout","payment","authorize"].includes(target.overlay)){
   const id=target.overlay==="checkout"?"checkoutScreen":target.overlay==="payment"?"paymentScreen":"authorizeScreen";
   document.getElementById(id).classList.add("show");
@@ -165,9 +169,14 @@ if(profileCreatorCount)profileCreatorCount.textContent=creators.length;
 function renderCallCreators(){document.getElementById("callCreatorGrid").innerHTML=creators.map(cardMarkup).join("");}
 
 function showPage(page){
-if(!handlingVelvetPopstate){if(velvetRoute.overlay==="call"||velvetRoute.overlay==="video"){velvetRoute={page:page,overlay:null};history.replaceState({velvetPlay:true,page:page,overlay:null},"",location.pathname+location.search);}else pushVelvetRoute(page,null);}
+if(!handlingVelvetPopstate){
+ const next={velvetPlay:true,page:page,overlay:null};
+ if(velvetRoute.overlay){history.replaceState(next,"",location.pathname+location.search);velvetRoute={page:page,overlay:null};}
+ else pushVelvetRoute(page,null);
+}
 if(creatorPlayer)creatorPlayer.exitFs();creatorVideoHistoryOpen=false;stopCreatorVideo(false);
 document.getElementById("callScreen").classList.remove("show","watching");document.body.style.overflow="";
+const promoVideo=document.getElementById("freePromoVideo");if(promoVideo){promoVideo.pause();promoVideo.removeAttribute("src");promoVideo.load();}
 document.getElementById("promoScreen").classList.remove("show");hidePayScreens();setVisiblePage(page);
 }
 function showCallsPage(){
@@ -338,7 +347,7 @@ openCreatorVideo();
 return;
 }
 const name=currentCreator?currentCreator.name:"Creator";
-closeCall();
+closeCall(true);
 addActivity("Declined call · "+name);
 showPage("packages");
 document.getElementById("paymentMessage").textContent="Choose a minutes package to continue.";
@@ -553,6 +562,7 @@ function initializePromoVideo(){
 let watched=false;
 try{watched=localStorage.getItem(PROMO_WATCHED_KEY)==="true";}catch(e){}
 if(watched)return;
+if(!handlingVelvetPopstate)pushVelvetRoute("videos","promo");
 const video=document.getElementById("freePromoVideo");
 const screen=document.getElementById("promoScreen");
 promoPlayer.reset();
@@ -567,6 +577,7 @@ closePromoVideo();
 promoPlayer.play(); /* with sound; if the browser blocks it a single "Play with sound" button appears */
 }
 function closePromoVideo(){
+if(!handlingVelvetPopstate&&velvetRoute.overlay==="promo"){history.back();return;}
 if(promoPlayer)promoPlayer.exitFs();
 const video=document.getElementById("freePromoVideo");
 const screen=document.getElementById("promoScreen");
@@ -624,6 +635,10 @@ if(!handlingVelvetPopstate)pushVelvetRoute("packages",overlay);
 hidePayScreens();document.getElementById(id).classList.add("show");window.scrollTo(0,0);
 }
 function backFromCheckout(){if(velvetRoute.overlay)history.back();else{hidePayScreens();showPage("packages");}}
+function backToPayScreen(targetId){
+if(velvetRoute.overlay==="payment"||velvetRoute.overlay==="authorize"){history.back();return;}
+showPayScreen(targetId);
+}
 function selectMethod(method){
 selectedMethod=method;
 document.getElementById("methodMpesa").classList.toggle("selected",method==="mpesa");

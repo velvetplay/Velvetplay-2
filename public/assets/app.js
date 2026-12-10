@@ -562,10 +562,21 @@ video.load();
 }
 
 function renderPackages(){
-document.getElementById("packageGrid").innerHTML=packages.map((p,i)=>`
-<article class="package-card"><button class="package-buy" onclick="buyPackage(${i})" aria-label="Buy ${p.minutes} minutes for KSh ${p.price}">
-<div class="package-top">${p.hot?'<span class="hot-badge">🔥 HOT</span>':''}<div class="package-camera">${cameraSvg}</div><div class="package-minutes">${p.minutes} Mins</div></div>
-<div class="package-price"><div class="package-ksh">Ksh ${p.price}</div><div class="package-usd">${usdApprox(p.price)}</div></div></button></article>`).join("");
+const labels={50:{badge:"🔥 HOT NOW",description:"Quick Video Call"},100:{badge:"🔥 MOST POPULAR",description:"Standard Call"},150:{description:"Extended Session"},200:{badge:"⭐ BEST VALUE",description:"VIP Call"}};
+document.getElementById("packageGrid").innerHTML=packages.map((p,i)=>{
+const details=labels[p.price]||{};
+return `
+<article class="package-card">
+${details.badge?`<div class="package-badge ${p.price===100?"popular":p.price===200?"value":"hot"}">${details.badge}</div>`:""}
+<div class="package-top">
+<div class="package-camera">${cameraSvg}</div>
+<div class="package-minutes">${p.minutes} Mins</div>
+<div class="package-description">${details.description||"Video Call"}</div>
+</div>
+<div class="package-price"><div class="package-ksh">Ksh ${p.price}</div><div class="package-usd">${usdApprox(p.price)}</div></div>
+<button class="package-buy" type="button" onclick="buyPackage(${i})" aria-label="Select ${p.minutes} minutes for KSh ${p.price}">Select Plan</button>
+</article>`;
+}).join("");
 }
 function usdApprox(ksh){return "≈ $"+(ksh*0.00775).toFixed(2);}
 

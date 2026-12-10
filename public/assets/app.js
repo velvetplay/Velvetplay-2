@@ -585,7 +585,7 @@ const labels={50:{badge:"🔥 HOT NOW",description:"Quick Video Call"},100:{badg
 document.getElementById("packageGrid").innerHTML=packages.map((p,i)=>{
 const details=labels[p.price]||{};
 return `
-<article class="package-card">
+<article class="package-card" onclick="buyPackage(${i})">
 ${details.badge?`<div class="package-badge ${p.price===100?"popular":p.price===200?"value":"hot"}">${details.badge}</div>`:""}
 <div class="package-top">
 <div class="package-camera">${cameraSvg}</div>
@@ -593,7 +593,7 @@ ${details.badge?`<div class="package-badge ${p.price===100?"popular":p.price===2
 <div class="package-description">${details.description||"Video Call"}</div>
 </div>
 <div class="package-price"><div class="package-ksh">Ksh ${p.price}</div><div class="package-usd">${usdApprox(p.price)}</div></div>
-<button class="package-buy" type="button" onclick="buyPackage(${i})" aria-label="Select ${p.minutes} minutes for KSh ${p.price}">Select Plan</button>
+<button class="package-buy" type="button" onclick="event.stopPropagation();buyPackage(${i})" aria-label="Select ${p.minutes} minutes for KSh ${p.price}">Select Plan</button>
 </article>`;
 }).join("");
 }

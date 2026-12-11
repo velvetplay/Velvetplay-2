@@ -5,7 +5,7 @@ const creators=[
 {name:"😍 Moraa",age:30,country:"Kenya",flag:"🇰🇪",online:true,image:"1fOAipysSfJeyR7myJuD5-eC9NvmUNAAy"},
 {name:"Blondie👅🥵",age:18,country:"Kenya",flag:"🇰🇪",online:true,image:"1rN1oJNnr29TTKmFuvVctoLwxUYnL26G9"},
 {name:"Sheryll 😜",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"1lDba6xet22ziGHJXph-lzNvBDxliVlOt"},
-{name:"Aziad 🥵💦",age:27,country:"Kenya",flag:"🇰🇪",online:true,image:"https://www.dropbox.com/scl/fi/ai1y6lk2fisx757hrn4ku/file_000000005d68821191220ccafbc23d99.png?rlkey=thnnk4t6whz46vk8smaz3gxt0&raw=1"},
+{name:"Aziad 🥵💦",age:27,country:"Kenya",flag:"🇰🇪",online:true,image:"1cfxdOqY1bpEuRpAOckxRVx95K40dNkQR"},
 {name:"Mungai Eve 🥵",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"1a9xIvH5co9vvpAS8me_aq9vN9AGqxF9p"},
 {name:"Hannah Bentah 🥵",age:28,country:"Kenya",flag:"🇰🇪",online:true,image:"1OBIrzgKg1KDy34Ke0uD3KVpAP89ES5Wg"},
 {name:"Mjaka Mfine❤",age:24,country:"Kenya",flag:"🇰🇪",online:true,image:"1Isyw1ZcgAxwxEAyFeQgCiezAIgrMdRke"},

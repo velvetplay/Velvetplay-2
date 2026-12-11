@@ -20,7 +20,7 @@ const creators=[
 {name:"🥵 Shicks",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"1afPEU9iabo1Jz1XjOr4_9M_tT0gHf2YT"},
 {name:"🥵💦 Shantell",age:27,country:"Kenya",flag:"🇰🇪",online:true,image:"1vdUCTlw4spF6rSbgIkPVk1E6fSUJVf9B"},
 {name:"🥵💦 Joy",age:25,country:"Kenya",flag:"🇰🇪",online:true,image:"1CU5qzhKhaF0nWzFPDPAdaKtCq6E10GYU"},
-{name:"❤️ Amira",age:20,country:"Uganda",flag:"🇺🇬",online:true,image:"1LcIoAFMlM_vZp1Wz2M5nJnDBo4n4b3ul"},
+{name:"❤️ Amira",age:20,country:"Uganda",flag:"🇺🇬",online:true,image:"12jejO5KlH6Enouy3PiberE2fHHp22K64"},
 {name:"😜 Betty",age:18,country:"Kenya",flag:"🇰🇪",online:true,image:"1yfVRjp_LbOgTMEt7WtaK8Hpv58bi_xBN"},
 {name:"Stessy🥵💦",age:25,country:"Kenya",flag:"🇰🇪",online:true,image:"https://www.dropbox.com/scl/fi/og2wnl8b2uhkukbm3dwac/Kanini.jpg?rlkey=evc939jq4y5zt0sbblrf3loj8&st=odd1dubt&raw=1"},
 {name:"Lizzy ❤️",age:29,country:"Uganda",flag:"🇺🇬",online:true,image:"https://www.dropbox.com/scl/fi/ipwxtx3mu61ew3938x4ko/IMG_20261121_053744_756.jpg?rlkey=33harr912vkr3jej71pduf3xk&st=oxtg7twe&raw=1"},

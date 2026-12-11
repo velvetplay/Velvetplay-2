@@ -1,7 +1,5 @@
 "use strict";
 
-const PROMO_WATCHED_KEY="velvetplay_promo_watched_v1";
-
 function driveImage(id){
 const value=String(id||"").trim();
 if(/^https?:\/\//i.test(value)){

@@ -12,7 +12,7 @@ const creators=[
 {name:"🥵🤪 Jennifer",age:22,country:"Uganda",flag:"🇺🇬",online:true,image:"1QKFR-K0uIHgt1PTGGCB4C0jiqafqINiC"},
 {name:"🤪 Essie",age:26,country:"Uganda",flag:"🇺🇬",online:true,image:"1-pbQ4xKQL1CMkJDZYEp-pVYeGxo7MW6W"},
 {name:"🥵💦 Kemmy",age:23,country:"Kenya",flag:"🇰🇪",online:true,image:"1kvzEowr8IXZ58wqzhJ9BsgxHxfh50BYY"},
-{name:"😚 Stacy",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"1V1LIJ7t5lbQwZnHY1kaAUNdrWXszkit7"},
+{name:"😚 Stacy",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"https://www.dropbox.com/scl/fi/odrixgqq5myvajqlmsywo/lv_0_20261212020803.jpg?rlkey=4mrjvfwpue636i82jwgrbgk75&raw=1"},
 {name:"😍 Wanjiku",age:19,country:"Kenya",flag:"🇰🇪",online:true,image:"1s8LTxAIw3KgdULGEcQpXcq_EfB0sh3DY"},
 {name:"😚🥵 Joina",age:21,country:"Tanzania",flag:"🇹🇿",online:true,image:"17xeD8VKnr0kXi0vNWtsdOvKwY2SHU2X4"},
 {name:"🤪 Brendah",age:21,country:"Tanzania",flag:"🇹🇿",online:true,image:"104gLq79PKlUO7sLZUuIurIMEFBkwpbzz"},

@@ -163,7 +163,7 @@ test('browser scripts parse together without duplicate top-level lexical declara
   const assetsDir = path.join(publicDir, 'assets');
   const combined = ['catalog.js', 'player.js', 'app.js']
     .map(file => fs.readFileSync(path.join(assetsDir, file), 'utf8'))
-    .join('\\n;\\n');
+    .join('\n;\n');
 
   assert.doesNotThrow(
     () => new vm.Script(combined),

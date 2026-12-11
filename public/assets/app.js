@@ -35,6 +35,7 @@ function restoreVelvetRoute(route){
  handlingVelvetPopstate=true;
  const target=route&&route.velvetPlay?{page:route.page||"videos",overlay:route.overlay||null}:{page:"videos",overlay:null};
  const automaticCallDismissed=automaticCallCurrent&&target.overlay!=="call";
+ const promoWasOpen=document.getElementById("promoScreen").classList.contains("show");
  if(automaticCallDismissed)automaticCallCurrent=false;
  const wasVideo=creatorVideoHistoryOpen||document.getElementById("callScreen")?.classList.contains("watching");
  creatorVideoHistoryOpen=false;if(creatorPlayer)creatorPlayer.exitFs();if(wasVideo)stopCreatorVideo(false);
@@ -53,6 +54,7 @@ function restoreVelvetRoute(route){
  }
  velvetRoute=target;handlingVelvetPopstate=false;
  if(automaticCallDismissed){addActivity("Declined call · "+(currentCreator?currentCreator.name:"Creator"));if(target.page==="videos")scheduleAutomaticCall(AUTO_CALL_REPEAT_DELAY_MS);}
+ else if(promoWasOpen&&automaticCallFlowEnabled&&target.page==="videos"&&!target.overlay)scheduleAutomaticCall(2000);
 }
 let currentPaymentId=null,paymentTimer=null,selectedPackage=null,selectedMethod="mpesa",paymentInProgress=false;
 const activity=[];
@@ -387,14 +389,8 @@ if(!currentCreator)return;
 document.getElementById("callScreen").classList.add("watching");
 if(automaticCallAccepted){
  automaticCallAccepted=false;stopViewerCamera();
- const status=document.getElementById("videoStatus");
- status.className="video-status error insufficient";
- status.textContent="You need minutes to answer this call. Choose a minutes package to continue.";
- document.getElementById("callVideoArea").classList.add("show");
- if(!creatorVideoHistoryOpen){
-  if(velvetRoute.overlay==="call"){velvetRoute={page:"videos",overlay:null};history.replaceState({velvetPlay:true,page:"videos",overlay:null},"",location.pathname+location.search);}
-  pushVelvetRoute("videos","video");creatorVideoHistoryOpen=true;
- }
+ showPage("packages");
+ document.getElementById("paymentMessage").textContent="Insufficient minutes to accept this call. Choose a minutes package to continue.";
  return;
 }
 const key=creatorKey(currentCreator.name);
@@ -611,7 +607,7 @@ document.body.style.overflow="hidden";
 video.addEventListener("ended",function onPromoEnded(){
 video.removeEventListener("ended",onPromoEnded);
 try{localStorage.setItem(PROMO_WATCHED_KEY,"true");}catch(e){}
-automaticCallFlowEnabled=true;closePromoVideo();scheduleAutomaticCall(2000);
+automaticCallFlowEnabled=true;closePromoVideo();
 },{once:true});
 promoPlayer.play(); /* with sound; if the browser blocks it a single "Play with sound" button appears */
 }

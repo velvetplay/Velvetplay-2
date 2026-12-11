@@ -1,5 +1,7 @@
 "use strict";
 
+const PROMO_WATCHED_KEY="velvetplay_promo_watched_v1";
+
 function driveImage(id){
 const value=String(id||"").trim();
 if(/^https?:\/\//i.test(value)){
@@ -596,7 +598,23 @@ document.getElementById("paymentMessage").textContent="Choose a minutes package 
 function toggleVideoFullscreen(){if(creatorPlayer)creatorPlayer.fs();}
 
 function initializePromoVideo(){
-clearAutomaticCallTimer();automaticCallFlowEnabled=false;automaticCallCurrent=false;automaticCallAccepted=false;
+clearAutomaticCallTimer();automaticCallCurrent=false;automaticCallAccepted=false;
+let promoAlreadyWatched=false;
+try{promoAlreadyWatched=localStorage.getItem(PROMO_WATCHED_KEY)==="true";}catch(e){}
+if(promoAlreadyWatched){
+ automaticCallFlowEnabled=true;
+ const video=document.getElementById("freePromoVideo");
+ const screen=document.getElementById("promoScreen");
+ if(video){video.pause();video.removeAttribute("src");video.load();}
+ screen.classList.remove("show");document.body.style.overflow="";
+ if(!handlingVelvetPopstate&&velvetRoute.overlay==="promo"){
+  history.back();
+ }else if(!handlingVelvetPopstate){
+  setVisiblePage("videos");scheduleAutomaticCall(2000);
+ }
+ return;
+}
+automaticCallFlowEnabled=false;
 if(!handlingVelvetPopstate)pushVelvetRoute("videos","promo");
 const video=document.getElementById("freePromoVideo");
 const screen=document.getElementById("promoScreen");

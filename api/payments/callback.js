@@ -1,4 +1,3 @@
-
 const store = require('../../lib/supabase');
 
 const {
@@ -17,6 +16,29 @@ function accepted(res) {
     ResultCode: 0,
     ResultDesc: 'Accepted'
   });
+}
+
+function queryMatchesPayment(verification, payment) {
+  if (
+    verification?.ok !== true ||
+    verification?.data?.CheckoutRequestID !==
+      payment.checkout_request_id
+  ) {
+    return false;
+  }
+
+  const returnedMerchantId =
+    verification.data.MerchantRequestID;
+
+  if (
+    payment.merchant_request_id &&
+    returnedMerchantId &&
+    returnedMerchantId !== payment.merchant_request_id
+  ) {
+    return false;
+  }
+
+  return true;
 }
 
 function createCallbackHandler({
@@ -55,11 +77,9 @@ function createCallbackHandler({
         return accepted(res);
       }
 
-      // Safaricom's successful STK callback contains the final result.
-      // Validate its checkout ID, merchant ID, amount, phone and receipt
-      // against the pending payment. Do not block wallet credit on a
-      // second STK query: that extra request can time out after payment.
       if (Number(callback.ResultCode) === 0) {
+        // First validate the callback's transaction details against the
+        // payment created by our server.
         if (!callbackMatchesPayment(callback, payment)) {
           console.error(
             'M-Pesa success callback did not match payment:',
@@ -68,10 +88,38 @@ function createCallbackHandler({
           return accepted(res);
         }
 
+        // A callback is not, by itself, sufficient authority to credit the
+        // wallet. Independently confirm success with Safaricom for the same
+        // CheckoutRequestID before invoking the atomic credit RPC.
+        let verification;
+
+        try {
+          verification = await query({ checkoutRequestId });
+        } catch (error) {
+          console.error(
+            'M-Pesa success callback verification failed:',
+            error.message
+          );
+          return res.status(502).json({
+            ResultCode: 1,
+            ResultDesc: 'Payment verification is temporarily unavailable'
+          });
+        }
+
+        if (
+          !queryMatchesPayment(verification, payment) ||
+          !isSuccessfulStkQuery(verification, checkoutRequestId)
+        ) {
+          return res.status(502).json({
+            ResultCode: 1,
+            ResultDesc: 'Payment success could not be independently verified'
+          });
+        }
+
         const result = await db.confirmPayment(
           checkoutRequestId,
           getCallbackReceipt(callback),
-          callback.ResultDesc || 'Payment confirmed by Safaricom callback',
+          callback.ResultDesc || 'Payment confirmed by Safaricom callback and STK Query',
           req.body
         );
 
@@ -87,21 +135,39 @@ function createCallbackHandler({
 
       // For failures, retain independent Safaricom verification before
       // changing a pending payment to failed.
-      const verification = await query({ checkoutRequestId });
-      const queryCheckoutId = verification?.data?.CheckoutRequestID;
+      let verification;
+
+      try {
+        verification = await query({ checkoutRequestId });
+      } catch (error) {
+        console.error(
+          'M-Pesa failure callback verification failed:',
+          error.message
+        );
+        return res.status(502).json({
+          ResultCode: 1,
+          ResultDesc: 'Payment verification is temporarily unavailable'
+        });
+      }
+
+      if (!queryMatchesPayment(verification, payment)) {
+        return res.status(502).json({
+          ResultCode: 1,
+          ResultDesc: 'Payment verification is unavailable'
+        });
+      }
+
       const rawQueryCode = verification?.data?.ResultCode;
       const queryCode = Number(rawQueryCode);
 
       if (
-        verification?.ok !== true ||
-        queryCheckoutId !== checkoutRequestId ||
         rawQueryCode === null ||
         rawQueryCode === undefined ||
         !Number.isInteger(queryCode)
       ) {
         return res.status(502).json({
           ResultCode: 1,
-          ResultDesc: 'Payment verification is unavailable'
+          ResultDesc: 'Payment result is not yet final'
         });
       }
 

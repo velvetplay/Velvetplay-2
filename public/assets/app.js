@@ -34,6 +34,8 @@ function setVisiblePage(page){
 function restoreVelvetRoute(route){
  handlingVelvetPopstate=true;
  const target=route&&route.velvetPlay?{page:route.page||"videos",overlay:route.overlay||null}:{page:"videos",overlay:null};
+ const automaticCallDismissed=automaticCallCurrent&&target.overlay!=="call";
+ if(automaticCallDismissed)automaticCallCurrent=false;
  const wasVideo=creatorVideoHistoryOpen||document.getElementById("callScreen")?.classList.contains("watching");
  creatorVideoHistoryOpen=false;if(creatorPlayer)creatorPlayer.exitFs();if(wasVideo)stopCreatorVideo(false);
  document.getElementById("callScreen").classList.remove("show","watching");document.body.style.overflow="";
@@ -50,6 +52,7 @@ function restoreVelvetRoute(route){
   document.getElementById(id).classList.add("show");
  }
  velvetRoute=target;handlingVelvetPopstate=false;
+ if(automaticCallDismissed){addActivity("Declined call · "+(currentCreator?currentCreator.name:"Creator"));if(target.page==="videos")scheduleAutomaticCall(AUTO_CALL_REPEAT_DELAY_MS);}
 }
 let currentPaymentId=null,paymentTimer=null,selectedPackage=null,selectedMethod="mpesa",paymentInProgress=false;
 const activity=[];
@@ -57,6 +60,26 @@ const PENDING_PAYMENT_STORAGE_KEY="velvetplay_pending_payment";
 let paymentPollDelay=5000;
 
 let creatorPlayer=null,promoPlayer=null;
+let automaticCallFlowEnabled=false,automaticCallCurrent=false,automaticCallAccepted=false;
+let automaticCallTimer=null,lastAutomaticCreatorIndex=-1;
+const AUTO_CALL_REPEAT_DELAY_MS=15000;
+function clearAutomaticCallTimer(){if(automaticCallTimer!==null){clearTimeout(automaticCallTimer);automaticCallTimer=null;}}
+function scheduleAutomaticCall(delay=2000){
+ clearAutomaticCallTimer();
+ if(!automaticCallFlowEnabled)return;
+ automaticCallTimer=setTimeout(()=>{
+  automaticCallTimer=null;
+  const creatorsPage=document.getElementById("page-videos");
+  const call=document.getElementById("callScreen");
+  const promo=document.getElementById("promoScreen");
+  const paymentScreens=["checkoutScreen","paymentScreen","authorizeScreen"];
+  if(document.hidden||!creatorsPage?.classList.contains("active")||call?.classList.contains("show")||promo?.classList.contains("show")||paymentScreens.some(id=>document.getElementById(id)?.classList.contains("show")))return;
+  if(!creators.length)return;
+  let index=Math.floor(Math.random()*creators.length);
+  if(creators.length>1&&index===lastAutomaticCreatorIndex)index=(index+1+Math.floor(Math.random()*(creators.length-1)))%creators.length;
+  lastAutomaticCreatorIndex=index;automaticCallCurrent=true;startCall(index,true);
+ },Math.max(0,delay));
+}
 
 function createPlayers(){
 const st=document.getElementById("videoStatus"),note=document.querySelector("#promoScreen .promo-note");
@@ -169,6 +192,7 @@ if(profileCreatorCount)profileCreatorCount.textContent=creators.length;
 function renderCallCreators(){document.getElementById("callCreatorGrid").innerHTML=creators.map(cardMarkup).join("");}
 
 function showPage(page){
+ clearAutomaticCallTimer();
 if(!handlingVelvetPopstate){
  const next={velvetPlay:true,page:page,overlay:null};
  if(velvetRoute.overlay){history.replaceState(next,"",location.pathname+location.search);velvetRoute={page:page,overlay:null};}
@@ -178,6 +202,7 @@ if(creatorPlayer)creatorPlayer.exitFs();creatorVideoHistoryOpen=false;stopCreato
 document.getElementById("callScreen").classList.remove("show","watching");document.body.style.overflow="";
 const promoVideo=document.getElementById("freePromoVideo");if(promoVideo){promoVideo.pause();promoVideo.removeAttribute("src");promoVideo.load();}
 document.getElementById("promoScreen").classList.remove("show");hidePayScreens();setVisiblePage(page);
+ if(page==="videos"&&automaticCallFlowEnabled&&!automaticCallCurrent)scheduleAutomaticCall(AUTO_CALL_REPEAT_DELAY_MS);
 }
 function showCallsPage(){
 if(!handlingVelvetPopstate)pushVelvetRoute("calls",null);
@@ -320,7 +345,8 @@ stopViewerCamera();
 await startViewerCamera();
 }
 
-function startCall(index){
+function startCall(index,automatic=false){
+ clearAutomaticCallTimer();automaticCallCurrent=!!automatic;automaticCallAccepted=false;
 if(!handlingVelvetPopstate){const activePage=document.querySelector(".page.active");const page=activePage?activePage.id.replace("page-",""):"videos";pushVelvetRoute(page,"call");}
 currentCreator=creators[index]||creators[0];const src=driveImage(currentCreator.image);
 document.getElementById("callAvatar").src=src;document.getElementById("callBackdrop").src=src;
@@ -329,11 +355,13 @@ document.getElementById("callScreen").classList.add("show");document.body.style.
 addActivity("Incoming call · "+currentCreator.name);
 }
 function closeCall(fromPopState=false){
+if(automaticCallCurrent){finishCall("declined");return;}
 if(!fromPopState&&!handlingVelvetPopstate&&velvetRoute.overlay){history.back();return;}
 creatorVideoHistoryOpen=false;if(creatorPlayer)creatorPlayer.exitFs();stopCreatorVideo(false);
 document.getElementById("callScreen").classList.remove("show","watching");document.body.style.overflow="";
 }
 function finishCall(action){
+if(action==="answered"&&automaticCallCurrent){automaticCallCurrent=false;automaticCallAccepted=true;openCreatorVideo();return;}
 if(action==="answered"){
 /* Request the viewer camera directly from the Answer tap. On Android,
    delaying getUserMedia until after network/video awaits can lose the
@@ -347,8 +375,9 @@ openCreatorVideo();
 return;
 }
 const name=currentCreator?currentCreator.name:"Creator";
-closeCall(true);
-addActivity("Declined call · "+name);
+const wasAutomatic=automaticCallCurrent;automaticCallCurrent=false;
+closeCall(true);addActivity("Declined call · "+name);
+if(wasAutomatic){showPage("videos");scheduleAutomaticCall(AUTO_CALL_REPEAT_DELAY_MS);return;}
 showPage("packages");
 document.getElementById("paymentMessage").textContent="Choose a minutes package to continue.";
 }
@@ -356,6 +385,18 @@ document.getElementById("paymentMessage").textContent="Choose a minutes package 
 async function openCreatorVideo(){
 if(!currentCreator)return;
 document.getElementById("callScreen").classList.add("watching");
+if(automaticCallAccepted){
+ automaticCallAccepted=false;stopViewerCamera();
+ const status=document.getElementById("videoStatus");
+ status.className="video-status error insufficient";
+ status.textContent="You need minutes to answer this call. Choose a minutes package to continue.";
+ document.getElementById("callVideoArea").classList.add("show");
+ if(!creatorVideoHistoryOpen){
+  if(velvetRoute.overlay==="call"){velvetRoute={page:"videos",overlay:null};history.replaceState({velvetPlay:true,page:"videos",overlay:null},"",location.pathname+location.search);}
+  pushVelvetRoute("videos","video");creatorVideoHistoryOpen=true;
+ }
+ return;
+}
 const key=creatorKey(currentCreator.name);
 const configuredVideos=creatorVideoUrls[key];
 const playlist=Array.isArray(configuredVideos)?configuredVideos:(configuredVideos?[configuredVideos]:[]);
@@ -559,9 +600,7 @@ document.getElementById("paymentMessage").textContent="Choose a minutes package 
 function toggleVideoFullscreen(){if(creatorPlayer)creatorPlayer.fs();}
 
 function initializePromoVideo(){
-let watched=false;
-try{watched=localStorage.getItem(PROMO_WATCHED_KEY)==="true";}catch(e){}
-if(watched)return;
+clearAutomaticCallTimer();automaticCallFlowEnabled=false;automaticCallCurrent=false;automaticCallAccepted=false;
 if(!handlingVelvetPopstate)pushVelvetRoute("videos","promo");
 const video=document.getElementById("freePromoVideo");
 const screen=document.getElementById("promoScreen");
@@ -572,7 +611,7 @@ document.body.style.overflow="hidden";
 video.addEventListener("ended",function onPromoEnded(){
 video.removeEventListener("ended",onPromoEnded);
 try{localStorage.setItem(PROMO_WATCHED_KEY,"true");}catch(e){}
-closePromoVideo();
+automaticCallFlowEnabled=true;closePromoVideo();scheduleAutomaticCall(2000);
 },{once:true});
 promoPlayer.play(); /* with sound; if the browser blocks it a single "Play with sound" button appears */
 }
@@ -818,8 +857,10 @@ history.replaceState({velvetPlay:true,page:"videos",overlay:null},"",location.pa
 window.addEventListener("popstate",event=>restoreVelvetRoute(event.state));
 document.addEventListener("visibilitychange",()=>{
 const video=document.getElementById("creatorVideo");
-if(document.hidden&&video&&!video.paused)video.pause();
+if(document.hidden){if(video&&!video.paused)video.pause();clearAutomaticCallTimer();}
+else if(automaticCallFlowEnabled&&!automaticCallCurrent)scheduleAutomaticCall(AUTO_CALL_REPEAT_DELAY_MS);
 });
+window.addEventListener("pageshow",event=>{if(event.persisted){clearAutomaticCallTimer();initializePromoVideo();}});
 window.addEventListener("pagehide",()=>{stopCreatorVideo(false);});
 
 function bindCreatorVideoEvents(){

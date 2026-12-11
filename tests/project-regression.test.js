@@ -157,3 +157,16 @@ test('changing pages stops and unloads promotional media', () => {
   const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
   assert.match(app, /promoVideo\.pause\(\);promoVideo\.removeAttribute\("src"\);promoVideo\.load\(\)/);
 });
+
+
+test('browser scripts parse together without duplicate top-level lexical declarations', () => {
+  const assetsDir = path.join(publicDir, 'assets');
+  const combined = ['catalog.js', 'player.js', 'app.js']
+    .map(file => fs.readFileSync(path.join(assetsDir, file), 'utf8'))
+    .join('\\n;\\n');
+
+  assert.doesNotThrow(
+    () => new vm.Script(combined),
+    'All deferred classic scripts share one global lexical scope and must not redeclare top-level const/let names'
+  );
+});

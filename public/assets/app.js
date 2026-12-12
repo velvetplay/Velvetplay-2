@@ -643,19 +643,22 @@ video.load();
 }
 
 function renderPackages(){
-const labels={50:{badge:"TODAY ONLY OFFER",description:"Quick Video Call"},100:{badge:"🔥 MOST POPULAR",description:"Standard Call"},150:{description:"Extended Session"},200:{badge:"⭐ BEST VALUE",description:"VIP Call"}};
+const labels={50:{description:"Quick Video Call"},100:{tag:"🔥 MOST POPULAR",description:"Standard Call"},150:{tag:"EXTENDED SESSION",description:"Extended Session"},200:{tag:"⭐ BEST VALUE",description:"VIP Call"}};
 document.getElementById("packageGrid").innerHTML=packages.map((p,i)=>{
 const details=labels[p.price]||{};
+const starburst=i===0?'<div class="package-badge hot-offer-starburst starwrap" aria-hidden="true"><div class="starbreath"><div class="star"><span class="main">TODAY ONLY<span class="offer">OFFER!</span></span><span class="sub">★ SPECIAL DEAL ★</span></div></div></div>':"";
+const videoIcon='<div class="package-camera" aria-hidden="true"><svg viewBox="10 10 100 100"><circle cx="60" cy="60" r="50" fill="#2D8CFF"/><path d="M27.5 42.5H65a7.5 7.5 0 0 1 7.5 7.5V77.5H35a7.5 7.5 0 0 1-7.5-7.5Z" fill="#fff"/><path d="M77.5 52.5L92.5 42.5V77.5L77.5 67.5Z" fill="#fff"/></svg></div>';
 return `
-<article class="package-card" onclick="buyPackage(${i})">
-${details.badge?(p.price===50?`<div class="package-badge hot hot-offer-starburst" aria-label="Today only offer"><span class="offer-main">TODAY ONLY<strong>OFFER!</strong></span><span class="offer-sub">★ SPECIAL DEAL ★</span></div>`:`<div class="package-badge ${p.price===100?"popular":p.price===200?"value":"hot"}">${details.badge}</div>`):""}
-<div class="package-top">
-<div class="package-camera">${cameraSvg}</div>
-<div class="package-minutes">${p.minutes} Mins</div>
-<div class="package-description">${details.description||"Video Call"}</div>
+<article class="package-card card${p.price===100?" pop":""}" data-i="${i}" onclick="buyPackage(${i})">
+${starburst}
+<div class="package-tag tag">${details.tag||""}</div>
+<div class="package-top top">
+${videoIcon}
+<div class="package-minutes minutes">${p.minutes} Minutes</div>
+<div class="package-description duration">${details.description||"Video Call"}</div>
 </div>
-<div class="package-price"><div class="package-ksh">Ksh ${p.price}</div><div class="package-usd">${usdApprox(p.price)}</div></div>
-<button class="package-buy" type="button" onclick="event.stopPropagation();buyPackage(${i})" aria-label="Select ${p.minutes} minutes for KSh ${p.price}">Select Plan</button>
+<div class="package-price price"><small>KSH</small><span class="package-ksh ksh">${p.price}</span><span class="package-usd usd">${usdApprox(p.price)}</span></div>
+<button class="package-buy action" type="button" onclick="event.stopPropagation();buyPackage(${i})" aria-label="Select ${p.minutes} minutes for KSh ${p.price}"><span class="lbl">Select Plan</span></button>
 </article>`;
 }).join("");
 }

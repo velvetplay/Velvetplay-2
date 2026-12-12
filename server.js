@@ -309,18 +309,6 @@ async function routeRequest(req, res) {
     );
   }
 
-  const reconciliationMatch = pathname.match(
-    /^\/api\/internal\/reconcile\/([^/]+)$/
-  );
-
-  if (reconciliationMatch) {
-    req.params = { token: reconciliationMatch[1] };
-    return require('./api/internal/reconcile/[token].js')(
-      req,
-      createResponse(res)
-    );
-  }
-
   const paymentMatch = pathname.match(/^\/api\/payments\/([^/]+)$/);
 
   if (paymentMatch) {

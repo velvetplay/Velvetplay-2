@@ -1,8 +1,8 @@
 'use strict';
 
 const crypto = require('crypto');
-const { getSupabaseClient } = require('../../lib/supabase');
-const { queryStkPush } = require('../../lib/daraja');
+const { getSupabaseClient } = require('../../../lib/supabase');
+const { queryStkPush } = require('../../../lib/daraja');
 
 const TERMINAL_FAILURE_CODES = new Set([
   1, 1001, 1019, 1032, 1037, 2001

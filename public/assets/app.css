@@ -952,3 +952,19 @@ button{transition:background-color .2s ease,border-color .2s ease,box-shadow .2s
  #page-packages .vp-packages .starbreath,#page-packages .vp-packages .package-buy:after{animation:none}
  #page-packages .vp-packages .package-card,#page-packages .vp-packages .package-buy{transition:none}
 }
+
+
+/* Extend the package canvas to the viewport without changing other pages. */
+#page-packages{position:relative;isolation:isolate;background:transparent}
+#page-packages:before{
+ content:"";
+ position:absolute;
+ z-index:-1;
+ top:0;
+ bottom:0;
+ left:50%;
+ width:100vw;
+ transform:translateX(-50%);
+ background:radial-gradient(ellipse 90% 40% at 50% -10%,#1b0b0d 0%,transparent 70%),#120607;
+ pointer-events:none;
+}

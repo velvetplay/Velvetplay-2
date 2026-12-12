@@ -217,6 +217,16 @@ async function serveStaticFile(res, pathname) {
       throw new Error('Not a file');
     }
   } catch {
+    // Missing versioned assets must return 404, not the homepage HTML.
+    // Returning HTML with a 200 status makes broken JS/CSS URLs look successful
+    // and causes confusing browser parse errors.
+    if (path.extname(safePath)) {
+      res.statusCode = 404;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.end('Not found');
+      return;
+    }
+
     filePath = path.join(rootRealPath, 'index.html');
 
     try {

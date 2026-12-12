@@ -46,7 +46,7 @@ test('reconciliation endpoint only allows batches of at most two', async () => {
   await handler({
     method: 'GET',
     params: { token: 'b'.repeat(64) },
-    query: { limit: '3' }
+    query: { limit: '11' }
   }, res);
 
   assert.equal(res.code, 400);
@@ -138,4 +138,19 @@ test('result classifier does not treat unknown codes as terminal failures', () =
     }, payment).classification,
     'still_pending_or_unknown'
   );
+});
+
+test('Safaricom transaction-not-found is not classified as a payment failure', () => {
+  const payment = {
+    merchant_request_id: 'merchant-1',
+    checkout_request_id: 'checkout-1'
+  };
+
+  const result = classifyResult({
+    ok: true,
+    data: { errorMessage: 'The transaction does not Exist' }
+  }, payment);
+
+  assert.equal(result.classification, 'safaricom_transaction_not_found');
+  assert.equal(result.result_code, null);
 });

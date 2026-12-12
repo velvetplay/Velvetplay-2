@@ -90,6 +90,22 @@ test('blocks symbolic links pointing outside the public directory', async () => 
   }
 });
 
+
+test('returns 404 for missing static assets instead of serving the homepage as JavaScript', async () => {
+  await withServer(async baseUrl => {
+    const response = await fetch(
+      `${baseUrl}/assets/this-file-does-not-exist.js`
+    );
+
+    assert.equal(response.status, 404);
+    assert.match(
+      response.headers.get('content-type') || '',
+      /text\\/plain/
+    );
+    assert.equal(await response.text(), 'Not found');
+  });
+});
+
 test('continues serving the normal homepage', async () => {
   await withServer(async baseUrl => {
     const response = await fetch(`${baseUrl}/`);

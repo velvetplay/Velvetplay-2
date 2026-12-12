@@ -117,3 +117,14 @@ test('continues serving the normal homepage', async () => {
     );
   });
 });
+
+test('returns 404 for the retired internal reconciliation route', async () => {
+  await withServer(async baseUrl => {
+    const response = await fetch(
+      `${baseUrl}/api/internal/reconcile/retired-token`
+    );
+
+    assert.equal(response.status, 404);
+    assert.deepEqual(await response.json(), { error: 'Not found' });
+  });
+});

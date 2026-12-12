@@ -324,6 +324,11 @@ async function routeRequest(req, res) {
     );
   }
 
+  // Retired internal routes must not fall through to the homepage.
+  if (pathname.startsWith('/api/internal/reconcile/')) {
+    return sendError(res, 404, 'Not found');
+  }
+
   return serveStaticFile(res, pathname);
 }
 

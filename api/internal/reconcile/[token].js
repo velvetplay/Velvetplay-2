@@ -29,7 +29,7 @@ function classifyResult(verification, payment) {
 
   // "Transaction does not Exist" is not proof that the customer did not pay.
   // Safaricom may no longer retain old STK records for query purposes.
-  if (/transaction\\s+does\\s+not\\s+exist/i.test(errorMessage)) {
+  if (/transaction\s+does\s+not\s+exist/i.test(errorMessage)) {
     return {
       classification: 'safaricom_transaction_not_found',
       result_code: null,

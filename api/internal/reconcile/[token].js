@@ -23,6 +23,20 @@ function safeTokenMatch(provided, expected) {
 }
 
 function classifyResult(verification, payment) {
+  const errorMessage = String(
+    verification?.data?.errorMessage || ''
+  );
+
+  // "Transaction does not Exist" is not proof that the customer did not pay.
+  // Safaricom may no longer retain old STK records for query purposes.
+  if (/transaction\\s+does\\s+not\\s+exist/i.test(errorMessage)) {
+    return {
+      classification: 'safaricom_transaction_not_found',
+      result_code: null,
+      result_description: 'Safaricom could not find this checkout reference; verify against the merchant statement before deciding its outcome'
+    };
+  }
+
   if (
     verification?.ok !== true ||
     verification?.data?.CheckoutRequestID !== payment.checkout_request_id
@@ -117,10 +131,10 @@ function createReadOnlyReconciliationHandler({
       offset < 0 ||
       !Number.isInteger(requestedLimit) ||
       requestedLimit < 1 ||
-      requestedLimit > 2
+      requestedLimit > 10
     ) {
       return res.status(400).json({
-        error: 'Use a non-negative offset and a limit between 1 and 2'
+        error: 'Use a non-negative offset and a limit between 1 and 10'
       });
     }
 

@@ -100,7 +100,7 @@ test('returns 404 for missing static assets instead of serving the homepage as J
     assert.equal(response.status, 404);
     assert.match(
       response.headers.get('content-type') || '',
-      /text\\/plain/
+      /text\/plain/
     );
     assert.equal(await response.text(), 'Not found');
   });

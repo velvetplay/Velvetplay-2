@@ -643,12 +643,12 @@ video.load();
 }
 
 function renderPackages(){
-const labels={50:{badge:"🔥 HOT NOW",description:"Quick Video Call"},100:{badge:"🔥 MOST POPULAR",description:"Standard Call"},150:{description:"Extended Session"},200:{badge:"⭐ BEST VALUE",description:"VIP Call"}};
+const labels={50:{badge:"TODAY ONLY OFFER",description:"Quick Video Call"},100:{badge:"🔥 MOST POPULAR",description:"Standard Call"},150:{description:"Extended Session"},200:{badge:"⭐ BEST VALUE",description:"VIP Call"}};
 document.getElementById("packageGrid").innerHTML=packages.map((p,i)=>{
 const details=labels[p.price]||{};
 return `
 <article class="package-card" onclick="buyPackage(${i})">
-${details.badge?`<div class="package-badge ${p.price===100?"popular":p.price===200?"value":"hot"}">${details.badge}</div>`:""}
+${details.badge?(p.price===50?`<div class="package-badge hot hot-offer-starburst" aria-label="Today only offer"><span class="offer-main">TODAY ONLY<strong>OFFER!</strong></span><span class="offer-sub">★ SPECIAL DEAL ★</span></div>`:`<div class="package-badge ${p.price===100?"popular":p.price===200?"value":"hot"}">${details.badge}</div>`):""}
 <div class="package-top">
 <div class="package-camera">${cameraSvg}</div>
 <div class="package-minutes">${p.minutes} Mins</div>

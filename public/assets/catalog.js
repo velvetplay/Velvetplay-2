@@ -19,7 +19,7 @@ const creators=[
 {name:"🥵 Alexa",age:24,country:"Kenya",flag:"🇰🇪",online:true,image:"1FaYHK7LYNHr-vDGz3dX6NXyt_Jc5mnZm"},
 {name:"🥵 Shicks",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"1afPEU9iabo1Jz1XjOr4_9M_tT0gHf2YT"},
 {name:"🥵💦 Shantell",age:27,country:"Kenya",flag:"🇰🇪",online:true,image:"1vdUCTlw4spF6rSbgIkPVk1E6fSUJVf9B"},
-{name:"🥵💦 Joy",age:25,country:"Kenya",flag:"🇰🇪",online:true,image:"1CU5qzhKhaF0nWzFPDPAdaKtCq6E10GYU"},
+{name:"🥵💦 Joy",age:25,country:"Kenya",flag:"🇰🇪",online:true,image:"11KXOaujJHkE6L7DjxVX2c1cMDg1ME3Bm"},
 {name:"❤️ Amira",age:20,country:"Uganda",flag:"🇺🇬",online:true,image:"12jejO5KlH6Enouy3PiberE2fHHp22K64"},
 {name:"😜 Betty",age:18,country:"Kenya",flag:"🇰🇪",online:true,image:"1yfVRjp_LbOgTMEt7WtaK8Hpv58bi_xBN"},
 {name:"Stessy🥵💦",age:25,country:"Kenya",flag:"🇰🇪",online:true,image:"https://www.dropbox.com/scl/fi/og2wnl8b2uhkukbm3dwac/Kanini.jpg?rlkey=evc939jq4y5zt0sbblrf3loj8&st=odd1dubt&raw=1"},

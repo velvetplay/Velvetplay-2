@@ -50,7 +50,7 @@ if(o.canPlay&&!o.canPlay()){if(o.start)o.start();return;}
 const p=video.play();
 if(p&&p.catch)p.catch(e=>{
 if(e&&e.name==="NotAllowedError"){P.needTap(true);if(o.blocked)o.blocked();}
-else if(e&&e.name!=="AbortError")status("This video could not be played.",true);
+else if(e&&e.name!=="AbortError"){if(o.onError)o.onError(e);else status("This video could not be played.",true);}
 });
 };
 P.toggle=()=>{video.paused||video.ended?P.play():video.pause();};
@@ -157,7 +157,7 @@ const e=video.error;
 if(e&&e.code===2&&retries<2&&video.getAttribute("src")&&(!o.canPlay||o.canPlay())){
 retries++;const t=video.currentTime;
 setTimeout(()=>{if(!video.getAttribute("src"))return;video.addEventListener("loadedmetadata",()=>{video.currentTime=t;},{once:true});video.load();P.play();},1500);
-}
+}else if(o.onError){o.onError(e);}
 });
 icons();rate();update();
 return P;

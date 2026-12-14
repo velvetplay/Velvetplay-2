@@ -968,3 +968,7 @@ button{transition:background-color .2s ease,border-color .2s ease,box-shadow .2s
  background:radial-gradient(ellipse 90% 40% at 50% -10%,#1b0b0d 0%,transparent 70%),#120607;
  pointer-events:none;
 }
+
+
+/* Creator portraits: slightly taller 3:4 cards across mobile, tablet and desktop. */
+.creator-photo{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;display:block}

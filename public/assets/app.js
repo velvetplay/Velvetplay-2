@@ -98,7 +98,8 @@ onPlaying:()=>{if(clearable.test(st.textContent)){st.className="video-status";st
 });
 promoPlayer=VelvetPlayer(document.getElementById("freePromoVideo"),document.getElementById("promoScreen"),{
 status:t=>{note.textContent=t;},statusText:()=>note.textContent,
-onPlaying:()=>{if(clearable.test(note.textContent))note.textContent="";}
+onPlaying:()=>{if(clearable.test(note.textContent))note.textContent="";},
+onError:()=>handlePromoPlaybackFailure()
 });
 }
 
@@ -595,6 +596,14 @@ document.getElementById("paymentMessage").textContent="Choose a minutes package 
 }
 function toggleVideoFullscreen(){if(creatorPlayer)creatorPlayer.fs();}
 
+let promoFailureHandled=false;
+function handlePromoPlaybackFailure(){
+ if(promoFailureHandled)return;
+ promoFailureHandled=true;
+ automaticCallFlowEnabled=true;
+ closePromoVideo();
+}
+
 function initializePromoVideo(){
 clearAutomaticCallTimer();automaticCallCurrent=false;automaticCallAccepted=false;
 let promoAlreadyWatched=false;
@@ -612,7 +621,7 @@ if(promoAlreadyWatched){
  }
  return;
 }
-automaticCallFlowEnabled=false;
+automaticCallFlowEnabled=false;promoFailureHandled=false;
 if(!handlingVelvetPopstate)pushVelvetRoute("videos","promo");
 const video=document.getElementById("freePromoVideo");
 const screen=document.getElementById("promoScreen");
@@ -640,6 +649,9 @@ screen.classList.remove("show");
 document.body.style.overflow="";
 video.removeAttribute("src");
 video.load();
+if(automaticCallFlowEnabled&&!handlingVelvetPopstate&&document.getElementById("page-videos")?.classList.contains("active")){
+scheduleAutomaticCall(2000);
+}
 }
 
 function renderPackages(){

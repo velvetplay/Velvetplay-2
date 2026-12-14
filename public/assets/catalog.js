@@ -2,8 +2,8 @@
 
 const creators=[
 {name:"Monny🥵 💦",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"1M-gbvYLzVzngaJDpg8FOnoRlanB8cVOE"},
-{name:"😍 Moraa",age:30,country:"Kenya",flag:"🇰🇪",online:true,image:"1fOAipysSfJeyR7myJuD5-eC9NvmUNAAy"},
-{name:"Blondie👅🥵",age:18,country:"Kenya",flag:"🇰🇪",online:true,image:"1rN1oJNnr29TTKmFuvVctoLwxUYnL26G9"},
+{name:"Stacy Jojo🥵",age:30,country:"Kenya",flag:"🇰🇪",online:true,image:"1laEu9CJu7B_G5r1NaUelpsJ0_HVNJSAA"},
+{name:"Chealsea🥵❤",age:18,country:"Kenya",flag:"🇰🇪",online:true,image:"1YaLXgEBdeO2G4-x-_IEPGU2aMe0CRnRG"},
 {name:"Sheryll 😜",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"1lDba6xet22ziGHJXph-lzNvBDxliVlOt"},
 {name:"Aziad 🥵💦",age:27,country:"Kenya",flag:"🇰🇪",online:true,image:"1cfxdOqY1bpEuRpAOckxRVx95K40dNkQR"},
 {name:"Mungai Eve 🥵",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"1a9xIvH5co9vvpAS8me_aq9vN9AGqxF9p"},
@@ -35,8 +35,8 @@ const creatorVideoUrls={
 "Emmah":"https://www.dropbox.com/scl/fi/35kb0s5mdx2js47js8oas/Emmah.mp4?rlkey=807l114ppum6wabbzy29a5ut2&st=h33lz5co&raw=1",
 "Aziad":["https://www.dropbox.com/scl/fi/skz5arv0xhlb4nppymyac/VID_20261203_020720_170.mp4?rlkey=mcl2r2oadcb36io3m7f7o83le&raw=1","https://www.dropbox.com/scl/fi/1ssup2fikv13ur6ni3c1i/VID_20261206_030534_120.mp4?rlkey=19daino4kf7n6q0s7i882zhib&raw=1","https://www.dropbox.com/scl/fi/2nd9ksi0wzvk7y5l6m71j/VID_20261206_030625_976.mp4?rlkey=hfoynubi9sgjrccqggqf7akxl&raw=1","https://www.dropbox.com/scl/fi/3yj16ll7k82ymenilrbki/VID_20261206_030016_882.mp4?rlkey=371jq75tcpveaxn7i3wlsn1eo&raw=1","https://www.dropbox.com/scl/fi/7m7ja3jz4lpag6ddxawok/1913276086256828660-2.mp4?rlkey=su2ho1kowr35xsuq3l3vd64ds&raw=1"],
 "Sheryll":"https://www.dropbox.com/scl/fi/g5x9h8v2qvwxld3bthyh3/VID-20261204-WA0135.mp4?rlkey=gpajd3qvj1rjljqnx2sdnp8ml&st=2d68kat1&raw=1",
-"Moraa":"https://www.dropbox.com/scl/fi/2rumss15sfskpys1to7mt/porn_videos254-2125340716666650795-01.mp4?rlkey=yk8lstfngpwe09zgdnqioqncb&st=wnujnek5&raw=1",
-"Blondie":"https://www.dropbox.com/scl/fi/32lmdr5765b1p82efk395/VID-20261208-WA0022.mp4?rlkey=p28bzw0tsgk1ighd88yq95kos&st=lvb969ms&raw=1",
+"StacyJojo":"https://www.dropbox.com/scl/fi/2rumss15sfskpys1to7mt/porn_videos254-2125340716666650795-01.mp4?rlkey=yk8lstfngpwe09zgdnqioqncb&st=wnujnek5&raw=1",
+"Chealsea":"https://www.dropbox.com/scl/fi/32lmdr5765b1p82efk395/VID-20261208-WA0022.mp4?rlkey=p28bzw0tsgk1ighd88yq95kos&st=lvb969ms&raw=1",
 "MungaiEve":"https://www.dropbox.com/scl/fi/wxbgfa5tqavpdv4r3402b/VID_20261206_030448_670.mp4?rlkey=jx6v6jrvfxtxtqw9fbdjk0g2l&raw=1",
 "Makena":"https://www.dropbox.com/scl/fi/80s8uss87whmoyzche4lp/Makena.mp4?rlkey=hku37tu1f8n80trjl65h7um5c&st=k9lmvf05&raw=1",
 "Joi":"https://www.dropbox.com/scl/fi/9kjcvrx3jfz97tvww85ji/Joi.mp4?rlkey=1ni0l3yju44x5cq3lkkb9f6a5&st=vw92pz3j&raw=1",

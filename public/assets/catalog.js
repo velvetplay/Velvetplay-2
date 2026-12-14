@@ -2,8 +2,8 @@
 
 const creators=[
 {name:"Monny🥵 💦",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"1M-gbvYLzVzngaJDpg8FOnoRlanB8cVOE"},
-{name:"Stacy Jojo🥵",age:30,country:"Kenya",flag:"🇰🇪",online:true,image:"1laEu9CJu7B_G5r1NaUelpsJ0_HVNJSAA"},
-{name:"Chealsea🥵❤",age:18,country:"Kenya",flag:"🇰🇪",online:true,image:"1YaLXgEBdeO2G4-x-_IEPGU2aMe0CRnRG"},
+{name:"Stacy Jojo🥵",age:21,country:"Kenya",flag:"🇰🇪",online:true,image:"1laEu9CJu7B_G5r1NaUelpsJ0_HVNJSAA"},
+{name:"Chealsea🥵❤",age:25,country:"Kenya",flag:"🇰🇪",online:true,image:"1YaLXgEBdeO2G4-x-_IEPGU2aMe0CRnRG"},
 {name:"Sheryll 😜",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"1lDba6xet22ziGHJXph-lzNvBDxliVlOt"},
 {name:"Aziad 🥵💦",age:27,country:"Kenya",flag:"🇰🇪",online:true,image:"1cfxdOqY1bpEuRpAOckxRVx95K40dNkQR"},
 {name:"Mungai Eve 🥵",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"1a9xIvH5co9vvpAS8me_aq9vN9AGqxF9p"},

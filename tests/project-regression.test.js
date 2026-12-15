@@ -186,12 +186,14 @@ test('browser scripts parse together without duplicate top-level lexical declara
 });
 
 
-test('all answered calls, including automatic calls, check minutes before opening video', () => {
+test('all answered calls, including automatic calls, show insufficient minutes before any video starts', () => {
   const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
   const handler = app.slice(app.indexOf('function finishCall(action)'), app.indexOf('async function openCreatorVideo'));
-  assert.match(handler, /if\(action==="answered"\)[\s\S]*?if\(availableViewingSeconds\(\)<=0\)[\s\S]*?showPage\("packages"\)/);
-  assert.match(handler, /Insufficient minutes to accept this call/);
+  assert.match(handler, /if\(action==="answered"\)[\s\S]*?if\(availableViewingSeconds\(\)<=0\)[\s\S]*?insufficientMinutesPanel/);
+  assert.match(handler, /insufficientMinutesText/);
   assert.ok(handler.indexOf('availableViewingSeconds()<=0') < handler.indexOf('openCreatorVideo()'));
+  assert.match(html, /id="insufficientMinutesPanel"[\s\S]*?Buy Minutes/);
   assert.doesNotMatch(handler, /automaticCallCurrent\)\{automaticCallCurrent=false;automaticCallAccepted=true/);
 });
 

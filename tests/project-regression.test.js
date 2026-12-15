@@ -142,6 +142,14 @@ test('application bundle uses a cache-busting URL that matches the current relea
   assert.match(html, /\/assets\/app\.js\?v=[^"]+/);
 });
 
+test('updated preview assets use the current release cache key', () => {
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  const release = '20261215-bunny-preview-1';
+  assert.ok(html.includes('/assets/app.css?v=' + release));
+  assert.ok(html.includes('/assets/catalog.js?v=' + release));
+  assert.ok(html.includes('/assets/app.js?v=' + release));
+});
+
 test('browser Back restores promo and payment steps without adding reverse history entries', () => {
   const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
   const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');

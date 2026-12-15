@@ -12,7 +12,7 @@ if(/^https?:\/\//i.test(value)){
     return url.toString();
   }catch(_){return value;}
 }
-return "https://drive.google.com/thumbnail?id="+encodeURIComponent(value)+"&sz=w900";
+return "https://drive.google.com/thumbnail?id="+encodeURIComponent(value)+"&sz=w600";
 }
 
 let currentCreator=null,minutesBalance=0,balanceSeconds=0,memberName="Guest Member";
@@ -186,7 +186,8 @@ document.getElementById("creatorCount").textContent=list.length+" creators";
 const profileCreatorCount=document.getElementById("profileCreatorCount");
 if(profileCreatorCount)profileCreatorCount.textContent=creators.length;
 }
-function renderCallCreators(){document.getElementById("callCreatorGrid").innerHTML=creators.map(cardMarkup).join("");}
+let callCreatorsRendered=false;
+function renderCallCreators(){if(callCreatorsRendered)return;document.getElementById("callCreatorGrid").innerHTML=creators.map(cardMarkup).join("");callCreatorsRendered=true;}
 
 function showPage(page){
  clearAutomaticCallTimer();
@@ -358,21 +359,26 @@ creatorVideoHistoryOpen=false;if(creatorPlayer)creatorPlayer.exitFs();stopCreato
 document.getElementById("callScreen").classList.remove("show","watching");document.body.style.overflow="";
 }
 function finishCall(action){
-if(action==="answered"&&automaticCallCurrent){automaticCallCurrent=false;automaticCallAccepted=true;openCreatorVideo();return;}
+const name=currentCreator?currentCreator.name:"Creator";
 if(action==="answered"){
-/* Request the viewer camera directly from the Answer tap. On Android,
-   delaying getUserMedia until after network/video awaits can lose the
-   browser's user-activation permission window. */
-const key=currentCreator?creatorKey(currentCreator.name):"";
-const hasVideo=!!creatorVideoUrls[key];
-if(hasVideo&&availableViewingSeconds()>0){
-startViewerCamera();
+const wasAutomatic=automaticCallCurrent;
+automaticCallCurrent=false;
+automaticCallAccepted=false;
+if(availableViewingSeconds()<=0){
+ closeCall(true);
+ showPage("packages");
+ document.getElementById("paymentMessage").textContent="Insufficient minutes to accept this call. Choose a package to continue.";
+ addActivity("Insufficient minutes · "+name);
+ return;
 }
+/* Keep camera permission inside the Answer tap on Android. */
+const key=currentCreator?creatorKey(currentCreator.name):"";
+if(creatorVideoUrls[key])startViewerCamera();
 openCreatorVideo();
 return;
 }
-const name=currentCreator?currentCreator.name:"Creator";
-const wasAutomatic=automaticCallCurrent;automaticCallCurrent=false;
+const wasAutomatic=automaticCallCurrent;
+automaticCallCurrent=false;
 closeCall(true);addActivity("Declined call · "+name);
 if(wasAutomatic){showPage("videos");scheduleAutomaticCall(AUTO_CALL_REPEAT_DELAY_MS);return;}
 showPage("packages");
@@ -584,7 +590,6 @@ const remainingMinutes=Math.max(0,Math.ceil(availableViewingSeconds()/60));
 document.getElementById("videoMinutes").textContent=remainingMinutes+" min";
 }
 function stopCreatorVideoAndBuy(){
-stopCreatorVideo();
 showPage("packages");
 document.getElementById("paymentMessage").textContent="Choose a minutes package to continue.";
 }
@@ -921,7 +926,7 @@ video.addEventListener("ended",handleCreatorEnded);
 video.addEventListener("error",handleCreatorError);
 }
 
-renderCreators();renderCallCreators();renderPackages();updateMinutes();refreshMember();
+renderCreators();renderPackages();updateMinutes();refreshMember();
 createPlayers();bindCreatorVideoEvents();
 initializePromoVideo();
 restorePendingPayment();

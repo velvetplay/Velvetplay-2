@@ -217,3 +217,28 @@ test('Buy Minutes delegates video cleanup to showPage only once', () => {
   assert.match(handler, /showPage\("packages"\)/);
   assert.doesNotMatch(handler, /stopCreatorVideo\(/);
 });
+
+
+test('all answered calls show an insufficient-minutes message before the Buy Minutes action', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const handler = app.slice(app.indexOf('function finishCall(action)'), app.indexOf('async function openCreatorVideo'));
+  assert.match(handler, /availableViewingSeconds\(\)<=0[\s\S]*?insufficientMinutesPanel/);
+  assert.match(handler, /insufficientMinutesText/);
+  assert.doesNotMatch(handler, /showPage\("packages"\)/);
+  assert.match(handler, /openCreatorVideo\(\)/);
+});
+
+test('insufficient-minutes Buy Minutes button and header Get minutes both open Packages', () => {
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  assert.match(html, /id="headerGetMinutes"[\s\S]*?onclick="openPackages\(\)"/);
+  assert.match(html, /class="insufficient-buy"[\s\S]*?onclick="openPackages\(\)"/);
+  assert.match(app, /function openPackages\(\)[\s\S]*?showPage\("packages"\)/);
+  assert.match(app, /window\.openPackages=openPackages/);
+});
+
+test('automatic call decline returns to creators and keeps the 15-second repeat flow', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const handler = app.slice(app.indexOf('function finishCall(action)'), app.indexOf('async function openCreatorVideo'));
+  assert.match(handler, /if\(wasAutomatic\)\{showPage\("videos"\);scheduleAutomaticCall\(AUTO_CALL_REPEAT_DELAY_MS\);return;\}/);
+});

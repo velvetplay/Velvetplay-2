@@ -67,7 +67,7 @@ const creatorVideoUrls={
 "HannahBentah":["https://www.dropbox.com/scl/fi/2rmik195q1ywcrkf43aim/VID-20261204-WA0202.mp4?rlkey=2khqm8n3mn5futs5gixnn6q8h&raw=1","https://www.dropbox.com/scl/fi/h5qp4rqrbc9ess22yhayl/VID_20261206_024221_208.mp4?rlkey=gyuj9izf3gd4pjqs8g4pfd6c8&raw=1","https://www.dropbox.com/scl/fi/6uivug8bb9rbspqz3p1rw/1796515811563.mp4?rlkey=81awacjzn70h0yey538su6n2z&raw=1"]
 };
 
-const freePromoVideoUrl="https://drive.google.com/uc?export=download&id=13YuFi0Uk8NBpYioF7s5kEjvT8kXmTyGg";
+const freePromoVideoUrl="https://player.mediadelivery.net/embed/842709/22a43b08-95d9-4b07-b592-a5d3eb3837d2?autoplay=true&loop=false&muted=true&preload=true&responsive=true";
 const PROMO_WATCHED_KEY="velvetplay_free_promo_watched";
 
 

@@ -244,7 +244,7 @@ test('declining any call returns to creator profiles and restarts the 15-second 
   const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
   const handler = app.slice(app.indexOf('function finishCall(action)'), app.indexOf('async function openCreatorVideo'));
   const navigation = app.slice(app.indexOf('function showPage(page)'), app.indexOf('function openPackages()'));
-  assert.match(handler, /Every declined call returns to creator profiles[\\s\\S]*?showPage\("videos"\)/);
+  assert.match(handler, /Every declined call returns to creator profiles[\s\S]*?showPage\("videos"\)/);
   assert.doesNotMatch(handler, /showPage\("packages"\)/);
   assert.match(navigation, /page==="videos"&&automaticCallFlowEnabled&&!automaticCallCurrent\)scheduleAutomaticCall\(AUTO_CALL_REPEAT_DELAY_MS\)/);
   assert.match(app, /const AUTO_CALL_REPEAT_DELAY_MS=15000/);

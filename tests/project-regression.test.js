@@ -178,3 +178,33 @@ test('browser scripts parse together without duplicate top-level lexical declara
     'All deferred classic scripts share one global lexical scope and must not redeclare top-level const/let names'
   );
 });
+
+
+test('answering either call simulator with no minutes routes directly to packages', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const handler = app.slice(app.indexOf('function finishCall(action)'), app.indexOf('async function openCreatorVideo'));
+  assert.match(handler, /if\(availableViewingSeconds\(\)<=0\)[\s\S]*?closeCall\(true\)[\s\S]*?showPage\("packages"\)/);
+  assert.match(handler, /Insufficient minutes to accept this call/);
+});
+
+test('buy-minutes action uses one shared navigation cleanup path', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const handler = app.slice(app.indexOf('function stopCreatorVideoAndBuy'), app.indexOf('function toggleVideoFullscreen'));
+  assert.match(handler, /showPage\("packages"\)/);
+  assert.doesNotMatch(handler, /stopCreatorVideo\(/);
+});
+
+test('Calls creator gallery is rendered only when first opened', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  assert.match(app, /let callCreatorsRendered=false/);
+  assert.match(app, /function renderCallCreators\(\)\{if\(callCreatorsRendered\)return/);
+  assert.match(app, /renderCreators\(\);renderPackages\(\);updateMinutes\(\);refreshMember\(\);/);
+  assert.doesNotMatch(app, /renderCreators\(\);renderCallCreators\(\);renderPackages\(\)/);
+});
+
+test('creator thumbnails request a smaller mobile-friendly image size and unused font stylesheet is absent', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  assert.match(app, /thumbnail\?id="\+encodeURIComponent\(value\)\+"&sz=w600/);
+  assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
+});

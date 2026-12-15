@@ -178,3 +178,19 @@ test('browser scripts parse together without duplicate top-level lexical declara
     'All deferred classic scripts share one global lexical scope and must not redeclare top-level const/let names'
   );
 });
+
+
+test('manual call Answer with no minutes routes to packages and automatic-call sales flow is preserved', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const handler = app.slice(app.indexOf('function finishCall(action)'), app.indexOf('async function openCreatorVideo'));
+  assert.match(handler, /if\(action==="answered"&&automaticCallCurrent\)\{automaticCallCurrent=false;automaticCallAccepted=true;openCreatorVideo\(\);return;\}/);
+  assert.match(handler, /if\(availableViewingSeconds\(\)<=0\)[\s\S]*?closeCall\(true\)[\s\S]*?showPage\("packages"\)/);
+  assert.match(handler, /Insufficient minutes to accept this call/);
+});
+
+test('Buy Minutes delegates video cleanup to showPage only once', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const handler = app.slice(app.indexOf('function stopCreatorVideoAndBuy'), app.indexOf('function toggleVideoFullscreen'));
+  assert.match(handler, /showPage\("packages"\)/);
+  assert.doesNotMatch(handler, /stopCreatorVideo\(/);
+});

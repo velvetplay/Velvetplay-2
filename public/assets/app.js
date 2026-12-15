@@ -360,14 +360,21 @@ document.getElementById("callScreen").classList.remove("show","watching");docume
 function finishCall(action){
 if(action==="answered"&&automaticCallCurrent){automaticCallCurrent=false;automaticCallAccepted=true;openCreatorVideo();return;}
 if(action==="answered"){
+if(availableViewingSeconds()<=0){
+ const name=currentCreator?currentCreator.name:"Creator";
+ automaticCallCurrent=false;
+ closeCall(true);
+ showPage("packages");
+ document.getElementById("paymentMessage").textContent="Insufficient minutes to accept this call. Choose a package to continue.";
+ addActivity("Insufficient minutes · "+name);
+ return;
+}
 /* Request the viewer camera directly from the Answer tap. On Android,
    delaying getUserMedia until after network/video awaits can lose the
    browser's user-activation permission window. */
 const key=currentCreator?creatorKey(currentCreator.name):"";
 const hasVideo=!!creatorVideoUrls[key];
-if(hasVideo&&availableViewingSeconds()>0){
-startViewerCamera();
-}
+if(hasVideo)startViewerCamera();
 openCreatorVideo();
 return;
 }
@@ -584,7 +591,7 @@ const remainingMinutes=Math.max(0,Math.ceil(availableViewingSeconds()/60));
 document.getElementById("videoMinutes").textContent=remainingMinutes+" min";
 }
 function stopCreatorVideoAndBuy(){
-stopCreatorVideo();
+/* showPage owns video cleanup; do not launch a second stop request here. */
 showPage("packages");
 document.getElementById("paymentMessage").textContent="Choose a minutes package to continue.";
 }

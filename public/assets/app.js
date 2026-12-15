@@ -394,9 +394,8 @@ if(action==="answered"){
 const name=currentCreator?currentCreator.name:"Creator";
 const wasAutomatic=automaticCallCurrent;automaticCallCurrent=false;automaticCallAccepted=false;
 closeCall(true);addActivity("Declined call · "+name);
-if(wasAutomatic){showPage("videos");scheduleAutomaticCall(AUTO_CALL_REPEAT_DELAY_MS);return;}
-showPage("packages");
-document.getElementById("paymentMessage").textContent="Choose a minutes package to continue.";
+/* Every declined call returns to creator profiles. showPage schedules the next simulator after 15 seconds when the flow is enabled. */
+showPage("videos");
 }
 
 async function openCreatorVideo(){

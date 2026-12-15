@@ -150,13 +150,15 @@ test('updated preview assets use the current release cache key', () => {
   assert.ok(html.includes('/assets/app.js?v=' + release));
 });
 
-test('browser Back restores promo and payment steps without adding reverse history entries', () => {
+test('browser Back restores payment steps while preview remains disabled', () => {
   const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
   const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
 
   assert.match(html, /backToPayScreen\('checkoutScreen'\)/);
   assert.match(html, /backToPayScreen\('paymentScreen'\)/);
-  assert.match(app, /pushVelvetRoute\("videos","promo"\)/);
+  const promoInit = app.slice(app.indexOf('function initializePromoVideo()'), app.indexOf('function closePromoVideo()'));
+  assert.match(promoInit, /automaticCallFlowEnabled=true/);
+  assert.doesNotMatch(promoInit, /pushVelvetRoute\("videos","promo"\)/);
   assert.match(app, /velvetRoute\.overlay==="promo"\)\{history\.back\(\);return;/);
   assert.match(app, /closeCall\(true\);\s*addActivity\("Declined call/);
 });

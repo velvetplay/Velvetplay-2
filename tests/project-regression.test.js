@@ -144,21 +144,22 @@ test('application bundle uses a cache-busting URL that matches the current relea
 
 test('updated preview assets use the current release cache key', () => {
   const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
-  const release = '20261215-bunny-preview-1';
+  const release = '20261215-bunny-preview-2';
   assert.ok(html.includes('/assets/app.css?v=' + release));
   assert.ok(html.includes('/assets/catalog.js?v=' + release));
   assert.ok(html.includes('/assets/app.js?v=' + release));
 });
 
-test('browser Back restores payment steps while preview remains disabled', () => {
+test('browser Back restores payment steps while the free preview is enabled', () => {
   const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
   const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
 
   assert.match(html, /backToPayScreen\('checkoutScreen'\)/);
   assert.match(html, /backToPayScreen\('paymentScreen'\)/);
   const promoInit = app.slice(app.indexOf('function initializePromoVideo()'), app.indexOf('function closePromoVideo()'));
-  assert.match(promoInit, /automaticCallFlowEnabled=true/);
-  assert.doesNotMatch(promoInit, /pushVelvetRoute\("videos","promo"\)/);
+  assert.match(promoInit, /localStorage\.getItem\(PROMO_WATCHED_KEY\)/);
+  assert.match(promoInit, /pushVelvetRoute\("videos","promo"\)/);
+  assert.match(promoInit, /loadPromoVideo\(\)/);
   assert.match(app, /velvetRoute\.overlay==="promo"\)\{history\.back\(\);return;/);
   assert.match(app, /closeCall\(true\);\s*addActivity\("Declined call/);
 });
@@ -204,13 +205,13 @@ test('page navigation never calls pause() on the promotional iframe', () => {
   assert.doesNotMatch(handler, /promoVideo\.pause\(\)/);
 });
 
-test('free promotional video is disabled while the normal site and automatic calls remain available', () => {
+test('free promotional video plays once before the automatic call simulator is enabled', () => {
   const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
   const handler = app.slice(app.indexOf('function initializePromoVideo()'), app.indexOf('function closePromoVideo()'));
-  assert.match(handler, /automaticCallFlowEnabled=true/);
-  assert.match(handler, /stopPromoVideo\(\)/);
-  assert.match(handler, /screen\.classList\.remove\("show"\)/);
-  assert.doesNotMatch(handler, /loadPromoVideo\(\)/);
+  assert.match(handler, /localStorage\.getItem\(PROMO_WATCHED_KEY\)/);
+  assert.match(handler, /automaticCallFlowEnabled=false/);
+  assert.match(handler, /loadPromoVideo\(\)/);
+  assert.match(handler, /scheduleAutomaticCall\(2000\)/);
 });
 
 test('Buy Minutes delegates video cleanup to showPage only once', () => {

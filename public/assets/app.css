@@ -42,6 +42,12 @@ header{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-c
 .call-shade{position:absolute;inset:0;background:linear-gradient(180deg,#08080a35,#11111635 52%,#09090b65)}
 .call-close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:15px;z-index:5;width:38px;height:38px;border:1px solid #ffffff22;border-radius:50%;background:#ffffff20;color:white;font-size:22px}
 .call-content{position:relative;z-index:2;height:100%;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(38px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom))}
+.insufficient-minutes{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 24px;background:radial-gradient(ellipse at center,#28142b 0%,#0b0b0b 75%);color:#fff}
+.insufficient-minutes[hidden]{display:none!important}
+.insufficient-icon{font-size:52px;margin-bottom:18px}
+.insufficient-minutes h2{font-size:clamp(27px,7vw,36px);margin:0 0 12px;font-weight:900}
+.insufficient-minutes p{max-width:340px;color:#e8dce8;font-size:16px;line-height:1.55;margin:0 0 28px}
+.insufficient-buy{width:100%;max-width:340px;min-height:58px;border:0;border-radius:999px;background:#16B85B;color:#fff;font-size:19px;font-weight:900;box-shadow:0 7px 24px #16B85B55}
 .call-top{font-size:12px;letter-spacing:2px;color:#ffffffb5;font-weight:700}
 .call-middle{position:absolute;top:18%;left:0;right:0;padding:0 15px}
 .avatar-wrap{position:relative;width:142px;height:142px;margin:0 auto 57px}

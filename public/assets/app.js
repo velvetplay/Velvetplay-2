@@ -201,6 +201,12 @@ stopPromoVideo();
 document.getElementById("promoScreen").classList.remove("show");hidePayScreens();setVisiblePage(page);
  if(page==="videos"&&automaticCallFlowEnabled&&!automaticCallCurrent)scheduleAutomaticCall(AUTO_CALL_REPEAT_DELAY_MS);
 }
+function openPackages(){
+ showPage("packages");
+}
+window.openPackages=openPackages;
+window.showPage=showPage;
+
 function showCallsPage(){
 if(!handlingVelvetPopstate)pushVelvetRoute("calls",null);
 hidePayScreens();setVisiblePage("calls");renderCallCreators();
@@ -348,6 +354,8 @@ if(!handlingVelvetPopstate){const activePage=document.querySelector(".page.activ
 currentCreator=creators[index]||creators[0];const src=driveImage(currentCreator.image);
 document.getElementById("callAvatar").src=src;document.getElementById("callBackdrop").src=src;
 document.getElementById("callName").textContent=currentCreator.name;
+document.getElementById("callContent").hidden=false;
+document.getElementById("insufficientMinutesPanel").hidden=true;
 document.getElementById("callScreen").classList.add("show");document.body.style.overflow="hidden";
 addActivity("Incoming call · "+currentCreator.name);
 }
@@ -355,16 +363,24 @@ function closeCall(fromPopState=false){
 if(automaticCallCurrent){finishCall("declined");return;}
 if(!fromPopState&&!handlingVelvetPopstate&&velvetRoute.overlay){history.back();return;}
 creatorVideoHistoryOpen=false;if(creatorPlayer)creatorPlayer.exitFs();stopCreatorVideo(false);
-document.getElementById("callScreen").classList.remove("show","watching");document.body.style.overflow="";
+document.getElementById("callScreen").classList.remove("show","watching");
+document.getElementById("callContent").hidden=false;
+document.getElementById("insufficientMinutesPanel").hidden=true;
+document.body.style.overflow="";
 }
 function finishCall(action){
 if(action==="answered"){
  const name=currentCreator?currentCreator.name:"Creator";
  automaticCallCurrent=false;automaticCallAccepted=false;
  if(availableViewingSeconds()<=0){
-  closeCall(true);
-  showPage("packages");
-  document.getElementById("paymentMessage").textContent="Insufficient minutes to accept this call. Choose a package to continue.";
+  clearAutomaticCallTimer();
+  stopViewerCamera();
+  stopCreatorVideo(false);
+  document.getElementById("callVideoArea").classList.remove("show");
+  document.getElementById("callScreen").classList.remove("watching");
+  document.getElementById("callContent").hidden=true;
+  document.getElementById("insufficientMinutesPanel").hidden=false;
+  document.getElementById("insufficientMinutesText").textContent="You don't have enough minutes to answer this call with "+name+".";
   addActivity("Insufficient minutes · "+name);
   return;
  }
@@ -378,9 +394,8 @@ if(action==="answered"){
 const name=currentCreator?currentCreator.name:"Creator";
 const wasAutomatic=automaticCallCurrent;automaticCallCurrent=false;automaticCallAccepted=false;
 closeCall(true);addActivity("Declined call · "+name);
-if(wasAutomatic){showPage("videos");scheduleAutomaticCall(AUTO_CALL_REPEAT_DELAY_MS);return;}
-showPage("packages");
-document.getElementById("paymentMessage").textContent="Choose a minutes package to continue.";
+/* Every declined call returns to creator profiles. showPage schedules the next simulator after 15 seconds when the flow is enabled. */
+showPage("videos");
 }
 
 async function openCreatorVideo(){

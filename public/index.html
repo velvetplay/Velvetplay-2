@@ -26,7 +26,7 @@
  <div class="brand">Velvet<span>Play</span> <small style="font-size:10px;color:#d7c5e0">18+</small></div>
  <div class="header-right">
   <div class="balance">⏱ <b id="minutesHeader">0 min</b></div>
-  <button class="btn primary" style="padding:10px 11px;font-size:12px" onclick="showPage('packages')">Get minutes</button>
+  <button id="headerGetMinutes" class="btn primary" type="button" style="padding:10px 11px;font-size:12px" onclick="openPackages()">Get minutes</button>
  </div>
 </header>
 <main>
@@ -64,7 +64,7 @@
 <div id="callScreen" class="call-screen" role="dialog" aria-modal="true" aria-label="Incoming video call">
  <img id="callBackdrop" class="call-backdrop" alt=""><div class="call-shade"></div>
  <button class="call-close" onclick="closeCall()" aria-label="Close">×</button>
- <div class="call-content"><div class="call-top"></div><div class="call-middle">
+ <div id="callContent" class="call-content"><div class="call-top"></div><div class="call-middle">
  <div class="avatar-wrap"><img id="callAvatar" class="call-avatar" alt="Caller"></div><div id="callName" class="call-name">Creator</div><div class="call-label">INCOMING VIDEO CALL</div>
  <div class="ringing"><span class="ringing-dot"></span><span>Ringing...</span></div></div>
  <div class="call-bottom"><div class="call-actions">
@@ -72,6 +72,12 @@
  <div class="call-action-wrap"><button class="call-action answer" onclick="finishCall('answered')" aria-label="Answer call"><svg viewBox="0 0 64 64"><path d="M13 7 25 6l5 14-8 6c4 8 9 13 17 17l6-8 14 5-1 12c0 4-4 6-8 5C28 51 13 36 7 15 6 11 9 8 13 7Z"/></svg></button><div class="call-action-label">Answer</div></div>
  </div><div class="swipe-text">SWIPE UP TO MESSAGE</div></div></div>
 
+ <div id="insufficientMinutesPanel" class="insufficient-minutes" hidden role="alert" aria-live="assertive">
+  <div class="insufficient-icon">⏱</div>
+  <h2>Insufficient Minutes</h2>
+  <p id="insufficientMinutesText">You don't have enough minutes to answer this call.</p>
+  <button class="insufficient-buy" type="button" onclick="openPackages()">Buy Minutes</button>
+ </div>
  <div id="callVideoArea" class="call-video-area">
   <video id="creatorVideo" class="creator-video" playsinline webkit-playsinline preload="none"></video>
   <div id="viewerCameraPip" class="viewer-camera-pip camera-off" aria-label="Your camera preview">

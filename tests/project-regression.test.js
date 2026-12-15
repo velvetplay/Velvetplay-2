@@ -186,12 +186,14 @@ test('browser scripts parse together without duplicate top-level lexical declara
 });
 
 
-test('all answered calls, including automatic calls, check minutes before opening video', () => {
+test('all answered calls, including automatic calls, show insufficient minutes before any video starts', () => {
   const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
   const handler = app.slice(app.indexOf('function finishCall(action)'), app.indexOf('async function openCreatorVideo'));
-  assert.match(handler, /if\(action==="answered"\)[\s\S]*?if\(availableViewingSeconds\(\)<=0\)[\s\S]*?showPage\("packages"\)/);
-  assert.match(handler, /Insufficient minutes to accept this call/);
+  assert.match(handler, /if\(action==="answered"\)[\s\S]*?if\(availableViewingSeconds\(\)<=0\)[\s\S]*?insufficientMinutesPanel/);
+  assert.match(handler, /insufficientMinutesText/);
   assert.ok(handler.indexOf('availableViewingSeconds()<=0') < handler.indexOf('openCreatorVideo()'));
+  assert.match(html, /id="insufficientMinutesPanel"[\s\S]*?Buy Minutes/);
   assert.doesNotMatch(handler, /automaticCallCurrent\)\{automaticCallCurrent=false;automaticCallAccepted=true/);
 });
 
@@ -216,4 +218,34 @@ test('Buy Minutes delegates video cleanup to showPage only once', () => {
   const handler = app.slice(app.indexOf('function stopCreatorVideoAndBuy'), app.indexOf('function toggleVideoFullscreen'));
   assert.match(handler, /showPage\("packages"\)/);
   assert.doesNotMatch(handler, /stopCreatorVideo\(/);
+});
+
+
+test('all answered calls show an insufficient-minutes message before the Buy Minutes action', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const handler = app.slice(app.indexOf('function finishCall(action)'), app.indexOf('async function openCreatorVideo'));
+  assert.match(handler, /availableViewingSeconds\(\)<=0[\s\S]*?insufficientMinutesPanel/);
+  assert.match(handler, /insufficientMinutesText/);
+  const noMinutesBranch = handler.slice(handler.indexOf('if(availableViewingSeconds()<=0)'), handler.indexOf('/* Handle automatic and manually opened calls through the same balance check. */'));
+  assert.doesNotMatch(noMinutesBranch, /showPage\("packages"\)/);
+  assert.match(handler, /openCreatorVideo\(\)/);
+});
+
+test('insufficient-minutes Buy Minutes button and header Get minutes both open Packages', () => {
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  assert.match(html, /id="headerGetMinutes"[\s\S]*?onclick="openPackages\(\)"/);
+  assert.match(html, /class="insufficient-buy"[\s\S]*?onclick="openPackages\(\)"/);
+  assert.match(app, /function openPackages\(\)[\s\S]*?showPage\("packages"\)/);
+  assert.match(app, /window\.openPackages=openPackages/);
+});
+
+test('declining any call returns to creator profiles and restarts the 15-second simulator', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const handler = app.slice(app.indexOf('function finishCall(action)'), app.indexOf('async function openCreatorVideo'));
+  const navigation = app.slice(app.indexOf('function showPage(page)'), app.indexOf('function openPackages()'));
+  assert.match(handler, /Every declined call returns to creator profiles[\s\S]*?showPage\("videos"\)/);
+  assert.doesNotMatch(handler, /showPage\("packages"\)/);
+  assert.match(navigation, /page==="videos"&&automaticCallFlowEnabled&&!automaticCallCurrent\)scheduleAutomaticCall\(AUTO_CALL_REPEAT_DELAY_MS\)/);
+  assert.match(app, /const AUTO_CALL_REPEAT_DELAY_MS=15000/);
 });

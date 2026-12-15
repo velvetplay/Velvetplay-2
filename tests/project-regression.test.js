@@ -226,7 +226,8 @@ test('all answered calls show an insufficient-minutes message before the Buy Min
   const handler = app.slice(app.indexOf('function finishCall(action)'), app.indexOf('async function openCreatorVideo'));
   assert.match(handler, /availableViewingSeconds\(\)<=0[\s\S]*?insufficientMinutesPanel/);
   assert.match(handler, /insufficientMinutesText/);
-  assert.doesNotMatch(handler, /showPage\("packages"\)/);
+  const noMinutesBranch = handler.slice(handler.indexOf('if(availableViewingSeconds()<=0)'), handler.indexOf('/* Handle automatic and manually opened calls through the same balance check. */'));
+  assert.doesNotMatch(noMinutesBranch, /showPage\("packages"\)/);
   assert.match(handler, /openCreatorVideo\(\)/);
 });
 

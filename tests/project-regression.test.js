@@ -150,20 +150,26 @@ test('updated preview assets use the current release cache key', () => {
   assert.ok(html.includes('/assets/app.js?v=' + release));
 });
 
-test('browser Back restores promo and payment steps without adding reverse history entries', () => {
+test('browser Back restores payment steps while preview remains disabled', () => {
   const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
   const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
 
   assert.match(html, /backToPayScreen\('checkoutScreen'\)/);
   assert.match(html, /backToPayScreen\('paymentScreen'\)/);
-  assert.match(app, /pushVelvetRoute\("videos","promo"\)/);
+  const promoInit = app.slice(app.indexOf('function initializePromoVideo()'), app.indexOf('function closePromoVideo()'));
+  assert.match(promoInit, /automaticCallFlowEnabled=true/);
+  assert.doesNotMatch(promoInit, /pushVelvetRoute\("videos","promo"\)/);
   assert.match(app, /velvetRoute\.overlay==="promo"\)\{history\.back\(\);return;/);
   assert.match(app, /closeCall\(true\);\s*addActivity\("Declined call/);
 });
 
-test('changing pages stops and unloads promotional media', () => {
+test('changing pages stop promotional media through the safe player cleanup helper', () => {
   const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
-  assert.match(app, /promoVideo\.pause\(\);promoVideo\.removeAttribute\("src"\);promoVideo\.load\(\)/);
+  const navigation = app.slice(app.indexOf('function showPage(page)'), app.indexOf('function showCallsPage'));
+  const cleanup = app.slice(app.indexOf('function stopPromoVideo()'), app.indexOf('function initializePromoVideo()'));
+  assert.match(navigation, /stopPromoVideo\(\)/);
+  assert.match(cleanup, /frame\.removeAttribute\("src"\)/);
+  assert.doesNotMatch(navigation, /\.pause\(\)/);
 });
 
 
@@ -180,12 +186,29 @@ test('browser scripts parse together without duplicate top-level lexical declara
 });
 
 
-test('manual call Answer with no minutes routes to packages and automatic-call sales flow is preserved', () => {
+test('all answered calls, including automatic calls, check minutes before opening video', () => {
   const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
   const handler = app.slice(app.indexOf('function finishCall(action)'), app.indexOf('async function openCreatorVideo'));
-  assert.match(handler, /if\(action==="answered"&&automaticCallCurrent\)\{automaticCallCurrent=false;automaticCallAccepted=true;openCreatorVideo\(\);return;\}/);
-  assert.match(handler, /if\(availableViewingSeconds\(\)<=0\)[\s\S]*?closeCall\(true\)[\s\S]*?showPage\("packages"\)/);
+  assert.match(handler, /if\(action==="answered"\)[\s\S]*?if\(availableViewingSeconds\(\)<=0\)[\s\S]*?showPage\("packages"\)/);
   assert.match(handler, /Insufficient minutes to accept this call/);
+  assert.ok(handler.indexOf('availableViewingSeconds()<=0') < handler.indexOf('openCreatorVideo()'));
+  assert.doesNotMatch(handler, /automaticCallCurrent\)\{automaticCallCurrent=false;automaticCallAccepted=true/);
+});
+
+test('page navigation never calls pause() on the promotional iframe', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const handler = app.slice(app.indexOf('function showPage(page)'), app.indexOf('function showCallsPage'));
+  assert.match(handler, /stopPromoVideo\(\)/);
+  assert.doesNotMatch(handler, /promoVideo\.pause\(\)/);
+});
+
+test('free promotional video is disabled while the normal site and automatic calls remain available', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const handler = app.slice(app.indexOf('function initializePromoVideo()'), app.indexOf('function closePromoVideo()'));
+  assert.match(handler, /automaticCallFlowEnabled=true/);
+  assert.match(handler, /stopPromoVideo\(\)/);
+  assert.match(handler, /screen\.classList\.remove\("show"\)/);
+  assert.doesNotMatch(handler, /loadPromoVideo\(\)/);
 });
 
 test('Buy Minutes delegates video cleanup to showPage only once', () => {

@@ -197,7 +197,7 @@ if(!handlingVelvetPopstate){
 }
 if(creatorPlayer)creatorPlayer.exitFs();creatorVideoHistoryOpen=false;stopCreatorVideo(false);
 document.getElementById("callScreen").classList.remove("show","watching");document.body.style.overflow="";
-const promoVideo=document.getElementById("freePromoVideo");if(promoVideo){promoVideo.pause();promoVideo.removeAttribute("src");promoVideo.load();}
+stopPromoVideo();
 document.getElementById("promoScreen").classList.remove("show");hidePayScreens();setVisiblePage(page);
  if(page==="videos"&&automaticCallFlowEnabled&&!automaticCallCurrent)scheduleAutomaticCall(AUTO_CALL_REPEAT_DELAY_MS);
 }
@@ -358,28 +358,25 @@ creatorVideoHistoryOpen=false;if(creatorPlayer)creatorPlayer.exitFs();stopCreato
 document.getElementById("callScreen").classList.remove("show","watching");document.body.style.overflow="";
 }
 function finishCall(action){
-if(action==="answered"&&automaticCallCurrent){automaticCallCurrent=false;automaticCallAccepted=true;openCreatorVideo();return;}
 if(action==="answered"){
-if(availableViewingSeconds()<=0){
  const name=currentCreator?currentCreator.name:"Creator";
- automaticCallCurrent=false;
- closeCall(true);
- showPage("packages");
- document.getElementById("paymentMessage").textContent="Insufficient minutes to accept this call. Choose a package to continue.";
- addActivity("Insufficient minutes · "+name);
+ automaticCallCurrent=false;automaticCallAccepted=false;
+ if(availableViewingSeconds()<=0){
+  closeCall(true);
+  showPage("packages");
+  document.getElementById("paymentMessage").textContent="Insufficient minutes to accept this call. Choose a package to continue.";
+  addActivity("Insufficient minutes · "+name);
+  return;
+ }
+ /* Handle automatic and manually opened calls through the same balance check. */
+ const key=currentCreator?creatorKey(currentCreator.name):"";
+ const hasVideo=!!creatorVideoUrls[key];
+ if(hasVideo)startViewerCamera();
+ openCreatorVideo();
  return;
 }
-/* Request the viewer camera directly from the Answer tap. On Android,
-   delaying getUserMedia until after network/video awaits can lose the
-   browser's user-activation permission window. */
-const key=currentCreator?creatorKey(currentCreator.name):"";
-const hasVideo=!!creatorVideoUrls[key];
-if(hasVideo)startViewerCamera();
-openCreatorVideo();
-return;
-}
 const name=currentCreator?currentCreator.name:"Creator";
-const wasAutomatic=automaticCallCurrent;automaticCallCurrent=false;
+const wasAutomatic=automaticCallCurrent;automaticCallCurrent=false;automaticCallAccepted=false;
 closeCall(true);addActivity("Declined call · "+name);
 if(wasAutomatic){showPage("videos");scheduleAutomaticCall(AUTO_CALL_REPEAT_DELAY_MS);return;}
 showPage("packages");
@@ -389,12 +386,6 @@ document.getElementById("paymentMessage").textContent="Choose a minutes package 
 async function openCreatorVideo(){
 if(!currentCreator)return;
 document.getElementById("callScreen").classList.add("watching");
-if(automaticCallAccepted){
- automaticCallAccepted=false;stopViewerCamera();
- showPage("packages");
- document.getElementById("paymentMessage").textContent="Insufficient minutes to accept this call. Choose a minutes package to continue.";
- return;
-}
 const key=creatorKey(currentCreator.name);
 const configuredVideos=creatorVideoUrls[key];
 const playlist=Array.isArray(configuredVideos)?configuredVideos:(configuredVideos?[configuredVideos]:[]);
@@ -649,27 +640,23 @@ function stopPromoVideo(){
 }
 
 function initializePromoVideo(){
-clearAutomaticCallTimer();automaticCallCurrent=false;automaticCallAccepted=false;
-let promoAlreadyWatched=false;
-try{promoAlreadyWatched=localStorage.getItem(PROMO_WATCHED_KEY)==="true";}catch(e){}
-if(promoAlreadyWatched){
+ clearAutomaticCallTimer();
+ automaticCallCurrent=false;automaticCallAccepted=false;
+ /* Free preview is disabled for the live navigation and call-flow test. */
  automaticCallFlowEnabled=true;
+ promoFailureHandled=true;
  stopPromoVideo();
  const screen=document.getElementById("promoScreen");
- screen.classList.remove("show");document.body.style.overflow="";
- if(!handlingVelvetPopstate&&velvetRoute.overlay==="promo"){
-  history.back();
- }else if(!handlingVelvetPopstate){
-  setVisiblePage("videos");scheduleAutomaticCall(2000);
+ if(screen)screen.classList.remove("show");
+ document.body.style.overflow="";
+ if(!handlingVelvetPopstate){
+  if(velvetRoute.overlay==="promo"){
+   history.replaceState({velvetPlay:true,page:"videos",overlay:null},"",location.pathname+location.search);
+   velvetRoute={page:"videos",overlay:null};
+  }
+  setVisiblePage("videos");
+  scheduleAutomaticCall(2000);
  }
- return;
-}
-automaticCallFlowEnabled=false;promoFailureHandled=false;
-if(!handlingVelvetPopstate)pushVelvetRoute("videos","promo");
-const screen=document.getElementById("promoScreen");
-screen.classList.add("show");
-document.body.style.overflow="hidden";
-loadPromoVideo();
 }
 function closePromoVideo(){
 if(!handlingVelvetPopstate&&velvetRoute.overlay==="promo"){history.back();return;}

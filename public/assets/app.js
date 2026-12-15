@@ -655,23 +655,27 @@ function stopPromoVideo(){
 }
 
 function initializePromoVideo(){
- clearAutomaticCallTimer();
- automaticCallCurrent=false;automaticCallAccepted=false;
- /* Free preview is disabled for the live navigation and call-flow test. */
- automaticCallFlowEnabled=true;
- promoFailureHandled=true;
- stopPromoVideo();
- const screen=document.getElementById("promoScreen");
- if(screen)screen.classList.remove("show");
- document.body.style.overflow="";
- if(!handlingVelvetPopstate){
-  if(velvetRoute.overlay==="promo"){
-   history.replaceState({velvetPlay:true,page:"videos",overlay:null},"",location.pathname+location.search);
-   velvetRoute={page:"videos",overlay:null};
+ clearAutomaticCallTimer();automaticCallCurrent=false;automaticCallAccepted=false;
+ let promoAlreadyWatched=false;
+ try{promoAlreadyWatched=localStorage.getItem(PROMO_WATCHED_KEY)==="true";}catch(e){}
+ if(promoAlreadyWatched){
+  automaticCallFlowEnabled=true;
+  stopPromoVideo();
+  const screen=document.getElementById("promoScreen");
+  screen.classList.remove("show");document.body.style.overflow="";
+  if(!handlingVelvetPopstate&&velvetRoute.overlay==="promo"){
+   history.back();
+  }else if(!handlingVelvetPopstate){
+   setVisiblePage("videos");scheduleAutomaticCall(2000);
   }
-  setVisiblePage("videos");
-  scheduleAutomaticCall(2000);
+  return;
  }
+ automaticCallFlowEnabled=false;promoFailureHandled=false;
+ if(!handlingVelvetPopstate)pushVelvetRoute("videos","promo");
+ const screen=document.getElementById("promoScreen");
+ screen.classList.add("show");
+ document.body.style.overflow="hidden";
+ loadPromoVideo();
 }
 function closePromoVideo(){
 if(!handlingVelvetPopstate&&velvetRoute.overlay==="promo"){history.back();return;}

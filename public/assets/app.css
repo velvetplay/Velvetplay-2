@@ -977,3 +977,7 @@ button{transition:background-color .2s ease,border-color .2s ease,box-shadow .2s
 /* Creator call button: reduce visual footprint while preserving live colours and effects. */
 .camera{width:46px;height:46px;min-width:46px;min-height:46px}
 .camera svg{width:26px;height:26px}
+
+/* Hide the empty status panel below the embedded free preview. */
+#promoScreen .promo-note:empty{display:none}
+#promoScreen .promo-video{border:0}

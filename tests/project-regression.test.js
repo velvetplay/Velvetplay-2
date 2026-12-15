@@ -161,9 +161,13 @@ test('browser Back restores promo and payment steps without adding reverse histo
   assert.match(app, /closeCall\(true\);\s*addActivity\("Declined call/);
 });
 
-test('changing pages stops and unloads promotional media', () => {
+test('changing pages stop promotional media through the safe player cleanup helper', () => {
   const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
-  assert.match(app, /promoVideo\.pause\(\);promoVideo\.removeAttribute\("src"\);promoVideo\.load\(\)/);
+  const navigation = app.slice(app.indexOf('function showPage(page)'), app.indexOf('function showCallsPage'));
+  const cleanup = app.slice(app.indexOf('function stopPromoVideo()'), app.indexOf('function initializePromoVideo()'));
+  assert.match(navigation, /stopPromoVideo\(\)/);
+  assert.match(cleanup, /frame\.removeAttribute\("src"\)/);
+  assert.doesNotMatch(navigation, /\.pause\(\)/);
 });
 
 

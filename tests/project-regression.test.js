@@ -180,12 +180,29 @@ test('browser scripts parse together without duplicate top-level lexical declara
 });
 
 
-test('manual call Answer with no minutes routes to packages and automatic-call sales flow is preserved', () => {
+test('all answered calls, including automatic calls, check minutes before opening video', () => {
   const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
   const handler = app.slice(app.indexOf('function finishCall(action)'), app.indexOf('async function openCreatorVideo'));
-  assert.match(handler, /if\(action==="answered"&&automaticCallCurrent\)\{automaticCallCurrent=false;automaticCallAccepted=true;openCreatorVideo\(\);return;\}/);
-  assert.match(handler, /if\(availableViewingSeconds\(\)<=0\)[\s\S]*?closeCall\(true\)[\s\S]*?showPage\("packages"\)/);
+  assert.match(handler, /if\(action==="answered"\)[\s\S]*?if\(availableViewingSeconds\(\)<=0\)[\s\S]*?showPage\("packages"\)/);
   assert.match(handler, /Insufficient minutes to accept this call/);
+  assert.ok(handler.indexOf('availableViewingSeconds()<=0') < handler.indexOf('openCreatorVideo()'));
+  assert.doesNotMatch(handler, /automaticCallCurrent\)\{automaticCallCurrent=false;automaticCallAccepted=true/);
+});
+
+test('page navigation never calls pause() on the promotional iframe', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const handler = app.slice(app.indexOf('function showPage(page)'), app.indexOf('function showCallsPage'));
+  assert.match(handler, /stopPromoVideo\(\)/);
+  assert.doesNotMatch(handler, /promoVideo\.pause\(\)/);
+});
+
+test('free promotional video is disabled while the normal site and automatic calls remain available', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const handler = app.slice(app.indexOf('function initializePromoVideo()'), app.indexOf('function closePromoVideo()'));
+  assert.match(handler, /automaticCallFlowEnabled=true/);
+  assert.match(handler, /stopPromoVideo\(\)/);
+  assert.match(handler, /screen\.classList\.remove\("show"\)/);
+  assert.doesNotMatch(handler, /loadPromoVideo\(\)/);
 });
 
 test('Buy Minutes delegates video cleanup to showPage only once', () => {

@@ -1444,3 +1444,7 @@ header,.bottom-nav{
 .page-how-minutes .how-section{margin:10px 0 22px}
 .how-back-link{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.06);color:#F7F1EC;font-size:12px;font-weight:800}
 .how-back-link:active{transform:scale(.97)}
+
+
+/* Requested home header brand accent */
+header .brand span{color:#950606!important}

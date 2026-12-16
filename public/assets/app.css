@@ -1395,3 +1395,11 @@ header,.bottom-nav{
  .pay-page{padding-left:16px;padding-right:16px}
 }
 @media(max-width:350px){.how-steps{grid-template-columns:1fr}}
+
+
+/* Creators heading: direct shortcut to the existing minute-purchase guide. */
+.creators-heading{margin:16px 0 12px;}
+.how-minutes-link{flex:0 0 auto;min-height:38px;padding:8px 13px;border:1px solid rgba(225,29,46,.38);border-radius:999px;background:linear-gradient(135deg,rgba(176,18,36,.32),rgba(122,10,24,.22));color:#F7F1EC;font-size:11px;font-weight:800;letter-spacing:.1px;box-shadow:0 5px 16px rgba(176,18,36,.18),inset 0 1px 0 rgba(255,255,255,.08);}
+.how-minutes-link:active{transform:scale(.97);}
+#how-to-buy{scroll-margin-top:18px;}
+@media(max-width:360px){.how-minutes-link{font-size:10px;padding:7px 10px;}}

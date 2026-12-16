@@ -18,7 +18,7 @@
   window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
-<link rel="stylesheet" href="/assets/app.css?v=20261215-bunny-preview-2">
+<link rel="stylesheet" href="/assets/app.css?v=20261216-brand-red-1">
 </head>
 <body>
 <div class="app">
@@ -33,8 +33,44 @@
 <section id="page-videos" class="page active">
  <div class="hero"><h1>Buy Minutes &amp; Connect With Your Favourite Creators ❤️</h1><p>Kuja, tuko live wote! Tunyongee 🥵💦👇👇</p></div>
  <input id="creatorSearch" class="search" type="search" aria-label="Search creators by name or country" placeholder="Search creators..." oninput="renderCreators()">
- <div class="heading"><h2>Creators</h2><span class="muted" id="creatorCount" aria-live="polite">28 creators</span></div>
+ <div class="heading creators-heading"><h2>Creators</h2><button class="how-minutes-link" type="button" onclick="showPage('how-minutes')">How To Get Minutes</button></div>
  <div id="creatorGrid" class="grid"></div>
+
+</section>
+<section id="page-how-minutes" class="page page-how-minutes">
+ <button class="how-back-link" type="button" onclick="showPage('videos')">← Back to creators</button>
+ <section class="how-section glass-panel" id="how-to-buy">
+  <div class="how-heading">
+   <div class="how-eyebrow">SIMPLE. FAST. CONVENIENT.</div>
+   <h2>How to Buy Minutes</h2>
+   <p>New to VelvetPlay? Getting started takes just four simple steps.</p>
+  </div>
+  <div class="how-steps">
+   <article class="how-step glass-panel">
+    <span class="how-number">01</span><div class="how-icon">💎</div>
+    <h3>Choose a Package</h3>
+    <p>Open the packages section and choose your preferred minutes package, starting from KSh 50.</p>
+   </article>
+   <article class="how-step glass-panel">
+    <span class="how-number">02</span><div class="how-icon">📱</div>
+    <h3>Pay with M-Pesa</h3>
+    <p>Enter your M-Pesa phone number, wait for the payment request and enter your M-Pesa PIN.</p>
+   </article>
+   <article class="how-step glass-panel">
+    <span class="how-number">03</span><div class="how-icon">⚡</div>
+    <h3>Get Your Minutes</h3>
+    <p>After successful payment confirmation, your purchased minutes are automatically added to your balance.</p>
+   </article>
+   <article class="how-step glass-panel">
+    <span class="how-number">04</span><div class="how-icon">❤️</div>
+    <h3>Connect &amp; Enjoy</h3>
+    <p>Explore available creators, choose your favourite, and join a live video call session. Enjoy! 😜</p>
+   </article>
+  </div>
+  <div class="how-payment-note">✓ Secure M-Pesa payment process<br>✓ Minutes credited automatically after successful payment<br>✓ No need to contact support for normal payments</div>
+  <div class="how-cta"><p>Ready to start your experience?</p><button class="btn primary" type="button" onclick="openPackages()">BUY MINUTES NOW →</button></div>
+ </section>
+</section>
 </section>
 <section id="page-calls" class="page">
  <div class="hero"><h1>Calls</h1><p>Choose a creator to call.</p></div><div id="callCreatorGrid" class="grid"></div>
@@ -153,8 +189,8 @@
 </div>
 
 <script defer src="https://assets.mediadelivery.net/playerjs/player-0.1.0.min.js"></script>
-<script defer src="/assets/catalog.js?v=20261215-bunny-preview-2"></script>
+<script defer src="/assets/catalog.js?v=20261216-brand-red-1"></script>
 <script defer src="/assets/player.js?v=20261207-3"></script>
-<script defer src="/assets/app.js?v=20261215-bunny-preview-2"></script>
+<script defer src="/assets/app.js?v=20261216-brand-red-1"></script>
 </body>
 </html>

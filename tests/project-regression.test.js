@@ -144,7 +144,7 @@ test('application bundle uses a cache-busting URL that matches the current relea
 
 test('updated preview assets use the current release cache key', () => {
   const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
-  const release = '20261216-crimson-glass-1';
+  const release = '20261216-how-minutes-link-1';
   assert.ok(html.includes('/assets/app.css?v=' + release));
   assert.ok(html.includes('/assets/catalog.js?v=' + release));
   assert.ok(html.includes('/assets/app.js?v=' + release));

@@ -1437,3 +1437,10 @@ header,.bottom-nav{
   #page-packages .vp-packages .offer-burst-svg .rays,
   #page-packages .vp-packages .offer-burst-svg .spark{animation:none!important}
 }
+
+
+/* Dedicated How To Get Minutes page */
+.page-how-minutes{min-height:calc(100vh - 120px);padding:18px 15px 30px;background:radial-gradient(ellipse at 50% 0%,rgba(177,25,42,.14),transparent 58%)}
+.page-how-minutes .how-section{margin:10px 0 22px}
+.how-back-link{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.06);color:#F7F1EC;font-size:12px;font-weight:800}
+.how-back-link:active{transform:scale(.97)}

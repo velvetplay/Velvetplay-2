@@ -18,7 +18,7 @@
   window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
-<link rel="stylesheet" href="/assets/app.css?v=20261216-promo-burst-2">
+<link rel="stylesheet" href="/assets/app.css?v=20261216-how-minutes-page-1">
 </head>
 <body>
 <div class="app">
@@ -33,9 +33,12 @@
 <section id="page-videos" class="page active">
  <div class="hero"><h1>Buy Minutes &amp; Connect With Your Favourite Creators ❤️</h1><p>Kuja, tuko live wote! Tunyongee 🥵💦👇👇</p></div>
  <input id="creatorSearch" class="search" type="search" aria-label="Search creators by name or country" placeholder="Search creators..." oninput="renderCreators()">
- <div class="heading creators-heading"><h2>Creators</h2><button class="how-minutes-link" type="button" onclick="document.getElementById(\'how-to-buy\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">How To Get Minutes</button></div>
+ <div class="heading creators-heading"><h2>Creators</h2><button class="how-minutes-link" type="button" onclick="showPage('how-minutes')">How To Get Minutes</button></div>
  <div id="creatorGrid" class="grid"></div>
 
+</section>
+<section id="page-how-minutes" class="page page-how-minutes">
+ <button class="how-back-link" type="button" onclick="showPage('videos')">← Back to creators</button>
  <section class="how-section glass-panel" id="how-to-buy">
   <div class="how-heading">
    <div class="how-eyebrow">SIMPLE. FAST. CONVENIENT.</div>
@@ -185,8 +188,8 @@
 </div>
 
 <script defer src="https://assets.mediadelivery.net/playerjs/player-0.1.0.min.js"></script>
-<script defer src="/assets/catalog.js?v=20261216-promo-burst-2"></script>
+<script defer src="/assets/catalog.js?v=20261216-how-minutes-page-1"></script>
 <script defer src="/assets/player.js?v=20261207-3"></script>
-<script defer src="/assets/app.js?v=20261216-promo-burst-2"></script>
+<script defer src="/assets/app.js?v=20261216-how-minutes-page-1"></script>
 </body>
 </html>

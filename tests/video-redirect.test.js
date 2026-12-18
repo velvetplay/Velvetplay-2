@@ -24,9 +24,10 @@ test("approved Google Drive video requests redirect without proxying video bytes
 
   const target = new URL(res.headers.location);
   assert.equal(res.statusCode, 307);
-  assert.equal(target.origin, "https://drive.google.com");
-  assert.equal(target.pathname, "/uc");
+  assert.equal(target.origin, "https://drive.usercontent.google.com");
+  assert.equal(target.pathname, "/download");
   assert.equal(target.searchParams.get("export"), "download");
+  assert.equal(target.searchParams.get("confirm"), "t");
   assert.equal(target.searchParams.get("id"), id);
   assert.equal(target.searchParams.get("resourcekey"), "valid_resource-key");
   assert.equal(res.headers["cache-control"], "private, no-store, max-age=0");

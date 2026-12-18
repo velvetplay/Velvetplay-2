@@ -22,13 +22,13 @@ const creators=[
 {name:"🥵💦 Joy",age:25,country:"Kenya",flag:"🇰🇪",online:true,image:"11KXOaujJHkE6L7DjxVX2c1cMDg1ME3Bm"},
 {name:"❤️ Amira",age:20,country:"Uganda",flag:"🇺🇬",online:true,image:"12jejO5KlH6Enouy3PiberE2fHHp22K64"},
 {name:"😜 Betty",age:18,country:"Kenya",flag:"🇰🇪",online:true,image:"1yfVRjp_LbOgTMEt7WtaK8Hpv58bi_xBN"},
-{name:"Stessy🥵💦",age:25,country:"Kenya",flag:"🇰🇪",online:true,image:"https://www.dropbox.com/scl/fi/og2wnl8b2uhkukbm3dwac/Kanini.jpg?rlkey=evc939jq4y5zt0sbblrf3loj8&st=odd1dubt&raw=1"},
-{name:"Lizzy ❤️",age:29,country:"Uganda",flag:"🇺🇬",online:true,image:"https://www.dropbox.com/scl/fi/ipwxtx3mu61ew3938x4ko/IMG_20261121_053744_756.jpg?rlkey=33harr912vkr3jej71pduf3xk&st=oxtg7twe&raw=1"},
-{name:"Fabella 🥵",age:24,country:"Canada",flag:"🇨🇦",online:true,image:"https://www.dropbox.com/scl/fi/85tiqlyt23iyg0zauquis/IMG_20261121_053955_534.jpg?rlkey=005nhcb5zlra71ul9i90l5bgm&st=dnwonnh6&raw=1"},
-{name:"Nyxilla🌸",age:27,country:"USA",flag:"🇺🇸",online:true,image:"https://www.dropbox.com/scl/fi/go0xbv6xa9lx2p537wjwz/IMG_20261121_053908_545.jpg?rlkey=3pnh5ox3nmf28e6wph8g8blpu&st=vhwuk5f1&raw=1"},
+{name:"Stessy🥵💦",age:25,country:"Kenya",flag:"🇰🇪",online:true,image:"1fOAipysSfJeyR7myJuD5-eC9NvmUNAAy"},
+{name:"Lizzy ❤️",age:29,country:"Uganda",flag:"🇺🇬",online:true,image:"1YcvocbC5H6v1YFuMDODw4G6MxAOQWFGg"},
+{name:"Fabella 🥵",age:24,country:"Canada",flag:"🇨🇦",online:true,image:"1mabtr2ojA3aETuVNduE9O06-VeJ3PA0Y"},
+{name:"Nyxilla🌸",age:27,country:"USA",flag:"🇺🇸",online:true,image:"1nWbT2AIvvykueqEsNYGe2VFuFCzcr2ET"},
 {name:"Nanah😜",age:24,country:"Australia",flag:"🇦🇺",online:true,image:"https://www.dropbox.com/scl/fi/y7rkznn1yoxi9ldzwl0u1/IMG_20261121_053752_256.jpg?rlkey=jru79nmzlb8zmsdle7wbsyeik&st=wpwucxk2&raw=1"},
-{name:"Maximilla 🥵",age:29,country:"Canada",flag:"🇨🇦",online:true,image:"https://www.dropbox.com/scl/fi/59pl96ih4vuyvytzeoew4/IMG_20261121_053723_989.jpg?rlkey=oymglzdojzwl7sgsgzypaecrp&st=7onmfje9&raw=1"},
-{name:"Brixa🥵",age:26,country:"USA",flag:"🇺🇸",online:true,image:"https://www.dropbox.com/scl/fi/sz509eg5eilz9ukki8bkj/IMG_20261121_053609_300.jpg?rlkey=l1e6181f4hwp6bkuk49m0w6i0&st=5wrch8el&raw=1"}
+{name:"Maximilla 🥵",age:29,country:"Canada",flag:"🇨🇦",online:true,image:"1rDl8sWxdfS8BVIDzEQjMV_BGXjZYPTb5"},
+{name:"Brixa🥵",age:26,country:"USA",flag:"🇺🇸",online:true,image:"17OSMt79xU2nlI2nQFU6UJE0qEDtHRJgS"}
 ];
 
 const creatorVideoUrls={

@@ -29,14 +29,19 @@ function createDriveStreamHandler({
     }
 
     const id = String(req.query?.id || "").trim();
+    const resourceKey = String(req.query?.resourcekey || "").trim();
     if (!DRIVE_ID_PATTERN.test(id) || !getAllowedIds().has(id)) {
       return res.status(404).json({ error: "Video not found" });
+    }
+    if (resourceKey && !/^[A-Za-z0-9_-]{1,256}$/.test(resourceKey)) {
+      return res.status(400).json({ error: "Invalid Google Drive resource key" });
     }
 
     const upstreamUrl = new URL("https://drive.usercontent.google.com/download");
     upstreamUrl.searchParams.set("id", id);
     upstreamUrl.searchParams.set("export", "download");
     upstreamUrl.searchParams.set("confirm", "t");
+    if (resourceKey) upstreamUrl.searchParams.set("resourcekey", resourceKey);
 
     const headers = { "User-Agent": "Mozilla/5.0 VelvetPlayVideo/1.0" };
     const range = req.headers?.range;

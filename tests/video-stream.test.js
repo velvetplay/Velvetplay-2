@@ -113,3 +113,76 @@ test('Google Drive stream rejects IDs not present in the allowlist without fetch
   assert.deepEqual(res.body, { error: 'Video not found' });
   assert.equal(fetchCalls, 0);
 });
+
+
+test('Google Drive stream forwards valid resource keys to the upstream request', async () => {
+  let requestedUrl;
+  const payload = Buffer.from('resource-key-video');
+  const handler = createDriveStreamHandler({
+    getAllowedIds: () => new Set(['1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al']),
+    fetchImpl: async url => {
+      requestedUrl = url;
+      return new Response(payload, {
+        status: 206,
+        headers: {
+          'Content-Type': 'video/mp4',
+          'Content-Length': String(payload.length),
+          'Content-Range': 'bytes 0-17/100',
+          'Accept-Ranges': 'bytes'
+        }
+      });
+    }
+  });
+
+  const req = new EventEmitter();
+  req.method = 'GET';
+  req.query = {
+    id: '1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al',
+    resourcekey: 'valid_resource-key'
+  };
+  req.headers = { range: 'bytes=0-17' };
+  const res = makeResponse();
+  const finished = once(res, 'finish');
+
+  await handler(req, res);
+  await finished;
+
+  assert.equal(requestedUrl.searchParams.get('resourcekey'), 'valid_resource-key');
+  assert.equal(res.statusCode, 206);
+  assert.equal(res.bodyText(), payload.toString('utf8'));
+});
+
+test('Google Drive stream rejects malformed resource keys without fetching', async () => {
+  let fetchCalls = 0;
+  const handler = createDriveStreamHandler({
+    getAllowedIds: () => new Set(['1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al']),
+    fetchImpl: async () => {
+      fetchCalls += 1;
+      throw new Error('Must not fetch an invalid resource key');
+    }
+  });
+  const req = new EventEmitter();
+  req.method = 'GET';
+  req.query = {
+    id: '1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al',
+    resourcekey: 'invalid resource key'
+  };
+  req.headers = {};
+  const res = {
+    statusCode: 200,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(value) {
+      this.body = value;
+      return this;
+    }
+  };
+
+  await handler(req, res);
+
+  assert.equal(res.statusCode, 400);
+  assert.deepEqual(res.body, { error: 'Invalid Google Drive resource key' });
+  assert.equal(fetchCalls, 0);
+});

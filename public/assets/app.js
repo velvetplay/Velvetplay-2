@@ -449,8 +449,7 @@ return;
 }
 if(availableViewingSeconds()<=0){
 stopViewerCamera();
-status.className="video-status error insufficient";
-status.textContent="You don't have enough minutes to continue watching.";
+showVideoInsufficientMinutes("You don't have enough minutes to continue watching.");
 area.classList.add("show");
 return;
 }
@@ -516,8 +515,7 @@ const video=document.getElementById("creatorVideo");
 const status=document.getElementById("videoStatus");
 if(!activeCreatorVideo||!activeCreatorPlaylist[activeCreatorPlaylistIndex])return;
 if(availableViewingSeconds()<=0){
-status.className="video-status error insufficient";
-status.textContent="You don't have enough minutes to continue watching.";
+showVideoInsufficientMinutes("You don't have enough minutes to continue watching.");
 return;
 }
 lastVideoTime=0;
@@ -560,8 +558,7 @@ updateVideoMinutes();
 if(availableViewingSeconds()<=0){
 video.pause();
 const status=document.getElementById("videoStatus");
-status.className="video-status error insufficient";
-status.textContent="You don't have enough minutes to continue watching.";
+showVideoInsufficientMinutes("You don't have enough minutes to continue watching.");
 addActivity("Insufficient minutes · "+activeCreatorVideo.name);
 }
 }
@@ -662,8 +659,22 @@ status.className="video-status";status.textContent="";
 return stopVideoSession(sessionId);
 }
 function updateVideoMinutes(){
-const remainingMinutes=Math.max(0,Math.ceil(availableViewingSeconds()/60));
+const remainingSeconds=availableViewingSeconds();
+const remainingMinutes=Math.max(0,Math.ceil(remainingSeconds/60));
 document.getElementById("videoMinutes").textContent=remainingMinutes+" min";
+const status=document.getElementById("videoStatus");
+const buyButton=document.querySelector(".video-buy-bottom");
+if(remainingSeconds>0&&status.classList.contains("insufficient")){
+status.className="video-status";
+status.textContent="";
+}
+if(buyButton)buyButton.hidden=!(remainingSeconds<=0&&status.classList.contains("insufficient"));
+}
+function showVideoInsufficientMinutes(message){
+const status=document.getElementById("videoStatus");
+status.className="video-status error insufficient";
+status.textContent=message||"You don't have enough minutes to continue watching.";
+updateVideoMinutes();
 }
 function stopCreatorVideoAndBuy(){
 /* showPage owns video cleanup; do not launch a second stop request here. */

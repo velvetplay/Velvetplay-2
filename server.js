@@ -295,9 +295,15 @@ async function routeRequest(req, res) {
     '/api/session': require('./api/session.js'),
     '/api/me': require('./api/me.js'),
     '/api/video/usage': require('./api/video/usage.js'),
-    '/api/video/stream': require('./api/video/stream.js'),
+
     '/api/payments/stk': require('./api/payments/stk.js')
   };
+
+  // The video endpoint pipes a Node/Web stream directly to the response.
+  // Do not wrap the native response in the JSON helper used by other API routes.
+  if (pathname === '/api/video/stream') {
+    return require('./api/video/stream.js')(req, res);
+  }
 
   if (routeMap[pathname]) {
     return routeMap[pathname](req, createResponse(res));

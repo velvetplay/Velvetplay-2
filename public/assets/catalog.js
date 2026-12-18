@@ -1,11 +1,11 @@
 "use strict";
 
 const creators=[
-{name:"Monny🥵 💦",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al"},
-{name:"Stacy Jojo🥵",age:21,country:"Kenya",flag:"🇰🇪",online:true,image:"1DsqRtLv-NegxIe_PVFRsU75UTwOLYZF-"},
-{name:"Chealsea🥵❤",age:25,country:"Kenya",flag:"🇰🇪",online:true,image:"1FpqOYUb9ehtqe0Z2GekufSeRK2O5MBb5"},
+{name:"Monny🥵 💦",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"1M-gbvYLzVzngaJDpg8FOnoRlanB8cVOE"},
+{name:"Stacy Jojo🥵",age:21,country:"Kenya",flag:"🇰🇪",online:true,image:"1laEu9CJu7B_G5r1NaUelpsJ0_HVNJSAA"},
+{name:"Chealsea🥵❤",age:25,country:"Kenya",flag:"🇰🇪",online:true,image:"1YaLXgEBdeO2G4-x-_IEPGU2aMe0CRnRG"},
 {name:"Sheryll 😜",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"1lDba6xet22ziGHJXph-lzNvBDxliVlOt"},
-{name:"Aziad 🥵💦",age:27,country:"Kenya",flag:"🇰🇪",online:true,image:"1kHj7Na9WSCfoUVsGTsY5dTx7eCEHsCDc"},
+{name:"Aziad 🥵💦",age:27,country:"Kenya",flag:"🇰🇪",online:true,image:"1cfxdOqY1bpEuRpAOckxRVx95K40dNkQR"},
 {name:"Mungai Eve 🥵",age:26,country:"Kenya",flag:"🇰🇪",online:true,image:"1a9xIvH5co9vvpAS8me_aq9vN9AGqxF9p"},
 {name:"Hannah Bentah 🥵",age:28,country:"Kenya",flag:"🇰🇪",online:true,image:"1OBIrzgKg1KDy34Ke0uD3KVpAP89ES5Wg"},
 {name:"Mjaka Mfine❤",age:24,country:"Kenya",flag:"🇰🇪",online:true,image:"1Isyw1ZcgAxwxEAyFeQgCiezAIgrMdRke"},
@@ -33,10 +33,10 @@ const creators=[
 
 const creatorVideoUrls={
 "Emmah":"https://www.dropbox.com/scl/fi/35kb0s5mdx2js47js8oas/Emmah.mp4?rlkey=807l114ppum6wabbzy29a5ut2&st=h33lz5co&raw=1",
-"Aziad":["https://www.dropbox.com/scl/fi/skz5arv0xhlb4nppymyac/VID_20261203_020720_170.mp4?rlkey=mcl2r2oadcb36io3m7f7o83le&raw=1","https://www.dropbox.com/scl/fi/1ssup2fikv13ur6ni3c1i/VID_20261206_030534_120.mp4?rlkey=19daino4kf7n6q0s7i882zhib&raw=1","https://www.dropbox.com/scl/fi/2nd9ksi0wzvk7y5l6m71j/VID_20261206_030625_976.mp4?rlkey=hfoynubi9sgjrccqggqf7akxl&raw=1","https://www.dropbox.com/scl/fi/3yj16ll7k82ymenilrbki/VID_20261206_030016_882.mp4?rlkey=371jq75tcpveaxn7i3wlsn1eo&raw=1","https://www.dropbox.com/scl/fi/7m7ja3jz4lpag6ddxawok/1913276086256828660-2.mp4?rlkey=su2ho1kowr35xsuq3l3vd64ds&raw=1"],
+"Aziad":"https://drive.google.com/uc?export=download&id=1kHj7Na9WSCfoUVsGTsY5dTx7eCEHsCDc",
 "Sheryll":"https://www.dropbox.com/scl/fi/g5x9h8v2qvwxld3bthyh3/VID-20261204-WA0135.mp4?rlkey=gpajd3qvj1rjljqnx2sdnp8ml&st=2d68kat1&raw=1",
-"StacyJojo":"https://www.dropbox.com/scl/fi/2rumss15sfskpys1to7mt/porn_videos254-2125340716666650795-01.mp4?rlkey=yk8lstfngpwe09zgdnqioqncb&st=wnujnek5&raw=1",
-"Chealsea":"https://www.dropbox.com/scl/fi/32lmdr5765b1p82efk395/VID-20261208-WA0022.mp4?rlkey=p28bzw0tsgk1ighd88yq95kos&st=lvb969ms&raw=1",
+"StacyJojo":"https://drive.google.com/uc?export=download&id=1DsqRtLv-NegxIe_PVFRsU75UTwOLYZF-",
+"Chealsea":"https://drive.google.com/uc?export=download&id=1FpqOYUb9ehtqe0Z2GekufSeRK2O5MBb5",
 "MungaiEve":"https://www.dropbox.com/scl/fi/wxbgfa5tqavpdv4r3402b/VID_20261206_030448_670.mp4?rlkey=jx6v6jrvfxtxtqw9fbdjk0g2l&raw=1",
 "Makena":"https://www.dropbox.com/scl/fi/80s8uss87whmoyzche4lp/Makena.mp4?rlkey=hku37tu1f8n80trjl65h7um5c&st=k9lmvf05&raw=1",
 "Joi":"https://www.dropbox.com/scl/fi/9kjcvrx3jfz97tvww85ji/Joi.mp4?rlkey=1ni0l3yju44x5cq3lkkb9f6a5&st=vw92pz3j&raw=1",
@@ -62,7 +62,7 @@ const creatorVideoUrls={
 "Nyxilla":["https://www.dropbox.com/scl/fi/jc3t86aztwcpq8nlzttg0/video_2026-09-27_04-21-37.mp4?rlkey=hgehj8fl9b585m23a3fx5dnnk&raw=1","https://www.dropbox.com/scl/fi/3j1lkewatt5fpw1q1i5ba/VID_20261206_031109_135.mp4?rlkey=yeaj0yj9pmx6qesm38mlkqaui&raw=1"],
 "Nanah":"https://www.dropbox.com/scl/fi/23w0qfl8qnppabbimtxse/VID-20261205-WA0045.mp4?rlkey=21y7wxcgtkwuq7gipmuqym39z&raw=1",
 "Maximilla":"https://www.dropbox.com/scl/fi/mmb9ueorb7nalby27px3d/Maximilla.mp4?rlkey=0aj2k8lns1xb59ho3l8ar8l6m&st=b2178cka&raw=1",
-"Monny":"https://www.dropbox.com/scl/fi/b6wr138nhof0ke2sep101/VID-20261113-WA0044-4.mp4?rlkey=tmxy8lrxnvev6cuwgm9citxso&st=8ap80g0i&raw=1",
+"Monny":"https://drive.google.com/uc?export=download&id=1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al",
 "Brixa":["https://www.dropbox.com/scl/fi/zi0p1hiew4fvmq0nuoku6/Brixa.mp4?rlkey=yeyhxc2smf3ux8oibiw6t2701&st=oyin2sby&raw=1","https://www.dropbox.com/scl/fi/23w0qfl8qnppabbimtxse/VID-20261205-WA0045.mp4?rlkey=21y7wxcgtkwuq7gipmuqym39z&raw=1"],
 "HannahBentah":["https://www.dropbox.com/scl/fi/2rmik195q1ywcrkf43aim/VID-20261204-WA0202.mp4?rlkey=2khqm8n3mn5futs5gixnn6q8h&raw=1","https://www.dropbox.com/scl/fi/h5qp4rqrbc9ess22yhayl/VID_20261206_024221_208.mp4?rlkey=gyuj9izf3gd4pjqs8g4pfd6c8&raw=1","https://www.dropbox.com/scl/fi/6uivug8bb9rbspqz3p1rw/1796515811563.mp4?rlkey=81awacjzn70h0yey538su6n2z&raw=1"]
 };

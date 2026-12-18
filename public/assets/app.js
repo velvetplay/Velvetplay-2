@@ -89,8 +89,12 @@ creatorPlayer=VelvetPlayer(document.getElementById("creatorVideo"),document.getE
 screen:document.getElementById("callScreen"),
 canPlay:()=>!!activeVideoSessionId,
 start:()=>openCreatorVideo(),
+beforePlay:()=>authorizeCreatorPlayback(),
 blocked:()=>{st.className="video-status";st.textContent="Tap play to start with sound. Viewing minutes are used only while it plays.";
-if(activeVideoSessionId)enqueueVideoEvent({action:"pause",video_session_id:activeVideoSessionId}).catch(()=>{});},
+if(activeVideoSessionId){
+const id=activeVideoSessionId;authorizedVideoSessionId=null;
+videoPausePromise=videoPausePromise.catch(()=>{}).then(()=>enqueueVideoEvent({action:"pause",video_session_id:id})).catch(()=>{});
+}},
 status:(t,e)=>{st.className="video-status"+(e?" error":"");st.textContent=t;},
 statusText:()=>st.textContent,
 onPlaying:()=>{if(clearable.test(st.textContent)){st.className="video-status";st.textContent="";}}
@@ -109,6 +113,10 @@ let videoRequestQueue=Promise.resolve();
 let activeCreatorPlaylist=[];
 let activeCreatorPlaylistIndex=0;
 let playlistAdvanceInProgress=false;
+let creatorVideoOpenPromise=null;
+let authorizedVideoSessionId=null;
+let videoResumePromise=null;
+let videoPausePromise=Promise.resolve();
 
 function creatorKey(name){return String(name||"").replace(/[^A-Za-z]/g,"");}
 function creatorStreamUrl(value){
@@ -173,8 +181,10 @@ return tracked;
 async function stopVideoSession(sessionId){
 if(!sessionId)return true;
 try{
+await videoPausePromise.catch(()=>{});
 await flushPendingVideoUsage(sessionId);
 await enqueueVideoEvent({action:"stop",video_session_id:sessionId});
+if(authorizedVideoSessionId===sessionId)authorizedVideoSessionId=null;
 if(pendingVideoStopSessionId===sessionId)pendingVideoStopSessionId=null;
 return true;
 }catch(error){
@@ -414,7 +424,7 @@ closeCall(true);addActivity("Declined call · "+name);
 showPage("videos");
 }
 
-async function openCreatorVideo(){
+async function openCreatorVideoInternal(){
 if(!currentCreator)return;
 document.getElementById("callScreen").classList.add("watching");
 const key=creatorKey(currentCreator.name);
@@ -463,6 +473,36 @@ activeCreatorPlaylistIndex=0;
 playlistAdvanceInProgress=false;
 await startCreatorVideoClip();
 }
+function openCreatorVideo(){
+if(creatorVideoOpenPromise)return creatorVideoOpenPromise;
+let tracked;
+tracked=openCreatorVideoInternal().finally(()=>{
+if(creatorVideoOpenPromise===tracked)creatorVideoOpenPromise=null;
+});
+creatorVideoOpenPromise=tracked;
+return tracked;
+}
+async function authorizeCreatorPlayback(){
+const sessionId=activeVideoSessionId;
+if(!sessionId)throw new Error("No active video session.");
+if(authorizedVideoSessionId===sessionId)return true;
+await videoPausePromise.catch(()=>{});
+if(activeVideoSessionId!==sessionId)throw new Error("Video session changed.");
+if(authorizedVideoSessionId===sessionId)return true;
+if(videoResumePromise){
+await videoResumePromise;
+if(activeVideoSessionId!==sessionId)throw new Error("Video session changed.");
+if(authorizedVideoSessionId===sessionId)return true;
+}
+const pending=enqueueVideoEvent({action:"resume",video_session_id:sessionId}).then(result=>{
+if(activeVideoSessionId!==sessionId)throw new Error("Video session changed.");
+authorizedVideoSessionId=sessionId;
+return result;
+});
+videoResumePromise=pending;
+try{await pending;return true;}
+finally{if(videoResumePromise===pending)videoResumePromise=null;}
+}
 async function startCreatorVideoClip(){
 const video=document.getElementById("creatorVideo");
 const status=document.getElementById("videoStatus");
@@ -487,6 +527,8 @@ status.textContent=(error&&error.message)||"Could not start the video. Tap play 
 creatorPlayer.needTap(true);return;
 }
 activeVideoSessionId=session.video_session_id;
+authorizedVideoSessionId=null;
+videoResumePromise=null;
 }
 creatorPlayer.play();
 }
@@ -516,12 +558,11 @@ addActivity("Insufficient minutes · "+activeCreatorVideo.name);
 }
 }
 function handleCreatorPlay(){
-if(!activeVideoSessionId)return;
-const id=activeVideoSessionId;
-enqueueVideoEvent({action:"resume",video_session_id:id}).catch(()=>{
+if(!activeVideoSessionId){
 const video=document.getElementById("creatorVideo");if(video)video.pause();
-document.getElementById("videoStatus").textContent="Playback could not be authorized.";
-});
+return;
+}
+lastVideoTime=document.getElementById("creatorVideo").currentTime;
 }
 function handleCreatorPauseOrEnd(){
 const video=document.getElementById("creatorVideo");
@@ -529,9 +570,11 @@ if(video)lastVideoTime=video.currentTime;
 if(video&&video.ended)return;
 const id=activeVideoSessionId;
 if(!id)return;
-flushPendingVideoUsage(id).then(()=>{
+authorizedVideoSessionId=null;
+const pauseTask=videoPausePromise.catch(()=>{}).then(()=>flushPendingVideoUsage(id)).then(()=>{
 if(activeVideoSessionId===id)return enqueueVideoEvent({action:"pause",video_session_id:id});
-}).catch(()=>{
+});
+videoPausePromise=pauseTask.catch(()=>{
 document.getElementById("videoStatus").textContent="Usage could not be synchronized.";
 });
 }
@@ -552,6 +595,7 @@ return;
 }
 }else if(id){
 activeVideoSessionId=null;
+authorizedVideoSessionId=null;
 pendingVideoStopSessionId=id;
 const stopped=await stopVideoSession(id);
 if(!stopped){
@@ -591,6 +635,7 @@ if(!keepViewerCamera)stopViewerCamera();
 const video=document.getElementById("creatorVideo");
 const sessionId=activeVideoSessionId||pendingVideoStopSessionId||pendingVideoSessionId;
 activeVideoSessionId=null;
+authorizedVideoSessionId=null;
 if(video){
 video.pause();
 video.removeAttribute("src");

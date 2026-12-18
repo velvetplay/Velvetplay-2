@@ -23,8 +23,9 @@ function createDriveRedirectHandler({
       return res.status(400).json({ error: "Invalid Google Drive resource key" });
     }
 
-    const target = new URL("https://drive.google.com/uc");
+    const target = new URL("https://drive.usercontent.google.com/download");
     target.searchParams.set("export", "download");
+    target.searchParams.set("confirm", "t");
     target.searchParams.set("id", id);
     if (resourceKey) target.searchParams.set("resourcekey", resourceKey);
 

@@ -144,7 +144,7 @@ test('application bundle uses a cache-busting URL that matches the current relea
 
 test('updated preview assets use the current release cache key', () => {
   const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
-  const release = '20261216-brand-red-1';
+  const release = '20261218-balance-visibility-1';
   assert.ok(html.includes('/assets/app.css?v=' + release));
   assert.ok(html.includes('/assets/catalog.js?v=' + release));
   assert.ok(html.includes('/assets/app.js?v=' + release));
@@ -261,4 +261,27 @@ test('video usage idempotency fallback always generates a valid UUID', () => {
   assert.match(handler, /bytes\[6\].*64/);
   assert.match(handler, /bytes\[8\].*128/);
   assert.doesNotMatch(handler, /return "vp-"/);
+});
+
+test('video Buy Minutes appears only when the wallet is empty and the insufficient-minutes message is active', () => {
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(publicDir, 'assets', 'app.css'), 'utf8');
+
+  assert.match(html, /class="video-buy-bottom"[^>]*hidden/);
+  assert.ok(css.includes('.video-buy-bottom[hidden]{display:none!important}'));
+
+  const visibility = app.slice(
+    app.indexOf('function updateVideoMinutes()'),
+    app.indexOf('function stopCreatorVideoAndBuy()')
+  );
+  assert.match(visibility, /remainingSeconds>0&&status\.classList\.contains\("insufficient"\)/);
+  assert.match(visibility, /remainingSeconds<=0&&status\.classList\.contains\("insufficient"\)/);
+  assert.match(visibility, /function showVideoInsufficientMinutes\(/);
+
+  const timeUpdate = app.slice(
+    app.indexOf('function handleCreatorTimeUpdate()'),
+    app.indexOf('function handleCreatorPlay()')
+  );
+  assert.match(timeUpdate, /showVideoInsufficientMinutes\(/);
 });

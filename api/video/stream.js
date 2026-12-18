@@ -1,28 +1,28 @@
 "use strict";
 
-const fs = require("fs");
-const path = require("path");
 const { Readable } = require("stream");
 
-const CATALOG_PATH = path.join(__dirname, "../../public/assets/catalog.js");
 const DRIVE_ID_PATTERN = /^[A-Za-z0-9_-]{10,100}$/;
 
+// Keep this allowlist in sync with creatorVideoUrls in public/assets/catalog.js.
+// It is deliberately local to the function so Vercel does not need to bundle
+// or read a public asset at runtime.
+const ALLOWED_DRIVE_IDS = Object.freeze([
+  "1DsqRtLv-NegxIe_PVFRsU75UTwOLYZF-",
+  "1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al",
+  "1kHj7Na9WSCfoUVsGTsY5dTx7eCEHsCDc",
+  "1FpqOYUb9ehtqe0Z2GekufSeRK2O5MBb5",
+  "1Fh4__Ot1kqglf8T-yGrCLlr-6-7CoPva"
+]);
+
 function getAllowedDriveIds() {
-  const source = fs.readFileSync(CATALOG_PATH, "utf8");
-  const ids = new Set();
-  const patterns = [
-    /drive\.google\.com\/[^"'\s]*?[?&]id=([A-Za-z0-9_-]{10,100})/g,
-    /drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,100})/g,
-    /drive\.usercontent\.google\.com\/download\?id=([A-Za-z0-9_-]{10,100})/g
-  ];
-  for (const pattern of patterns) {
-    let match;
-    while ((match = pattern.exec(source))) ids.add(match[1]);
-  }
-  return ids;
+  return new Set(ALLOWED_DRIVE_IDS);
 }
 
-function createDriveStreamHandler({ fetchImpl = fetch, getAllowedIds = getAllowedDriveIds } = {}) {
+function createDriveStreamHandler({
+  fetchImpl = (...args) => fetch(...args),
+  getAllowedIds = getAllowedDriveIds
+} = {}) {
   return async (req, res) => {
     if (req.method !== "GET" && req.method !== "HEAD") {
       return res.status(405).json({ error: "Method not allowed" });
@@ -40,7 +40,9 @@ function createDriveStreamHandler({ fetchImpl = fetch, getAllowedIds = getAllowe
 
     const headers = { "User-Agent": "Mozilla/5.0 VelvetPlayVideo/1.0" };
     const range = req.headers?.range;
-    if (range && /^bytes=\d*-\d*(,\d*-\d*)*$/.test(range)) headers.Range = range;
+    if (range && /^bytes=\d*-\d*(,\d*-\d*)*$/.test(range)) {
+      headers.Range = range;
+    }
 
     let upstream;
     try {
@@ -54,7 +56,7 @@ function createDriveStreamHandler({ fetchImpl = fetch, getAllowedIds = getAllowe
     }
 
     const contentType = upstream.headers.get("content-type") || "";
-    if (!upstream.ok || contentType.includes("text/html")) {
+    if (!upstream.ok || contentType.toLowerCase().includes("text/html")) {
       if (upstream.body) await upstream.body.cancel().catch(() => {});
       return res.status(upstream.status === 404 ? 404 : 502).json({
         error: "Google Drive did not return a playable video. Check that the file is shared with anyone who has the link."
@@ -63,10 +65,10 @@ function createDriveStreamHandler({ fetchImpl = fetch, getAllowedIds = getAllowe
 
     res.statusCode = upstream.status;
     res.setHeader("Content-Type", contentType.startsWith("video/") ? contentType : "video/mp4");
-    const acceptRanges = upstream.headers.get("accept-ranges");
-    if (acceptRanges) res.setHeader("Accept-Ranges", acceptRanges);
+    res.setHeader("Accept-Ranges", upstream.headers.get("accept-ranges") || "bytes");
     res.setHeader("Content-Disposition", "inline");
     res.setHeader("Cache-Control", "private, no-store, max-age=0");
+
     for (const name of ["content-length", "content-range", "last-modified", "etag"]) {
       const value = upstream.headers.get(name);
       if (value) res.setHeader(name, value);
@@ -91,3 +93,4 @@ function createDriveStreamHandler({ fetchImpl = fetch, getAllowedIds = getAllowe
 module.exports = createDriveStreamHandler();
 module.exports.createDriveStreamHandler = createDriveStreamHandler;
 module.exports.getAllowedDriveIds = getAllowedDriveIds;
+module.exports.ALLOWED_DRIVE_IDS = ALLOWED_DRIVE_IDS;

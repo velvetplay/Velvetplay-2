@@ -45,8 +45,13 @@ function icons(){const p=video.paused;bPlay.innerHTML=p?VPI.play:VPI.pause;bPlay
 function rate(){menu.querySelectorAll("[data-r]").forEach(b=>b.setAttribute("aria-checked",+b.dataset.r===video.playbackRate));}
 
 P.needTap=on=>host.classList.toggle("vp-needtap",!!on);
-P.play=function(){
+P.play=async function(){
 if(o.canPlay&&!o.canPlay()){if(o.start)o.start();return;}
+if(o.beforePlay){
+try{await o.beforePlay();}
+catch(e){P.needTap(true);status("Playback could not be authorized.",true);return;}
+}
+if(o.canPlay&&!o.canPlay())return;
 const p=video.play();
 if(p&&p.catch)p.catch(e=>{
 if(e&&e.name==="NotAllowedError"){P.needTap(true);if(o.blocked)o.blocked();}

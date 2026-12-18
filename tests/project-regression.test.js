@@ -144,7 +144,7 @@ test('application bundle uses a cache-busting URL that matches the current relea
 
 test('updated preview assets use the current release cache key', () => {
   const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
-  const release = '20261218-balance-visibility-1';
+  const release = '20261218-drive-direct-1';
   assert.ok(html.includes('/assets/app.css?v=' + release));
   assert.ok(html.includes('/assets/catalog.js?v=' + release));
   assert.ok(html.includes('/assets/app.js?v=' + release));
@@ -297,7 +297,7 @@ test('Google Drive playback uses a lightweight redirect with the original proxy 
   assert.match(app, /video\.dataset\.driveFallbackUrl=creatorProxyFallbackUrl\(selectedVideoUrl\)/);
   assert.match(app, /video\.dataset\.driveFallbackAttempted!=="true"/);
   assert.match(app, /video\.src=fallbackUrl/);
-  assert.match(redirect, /res\.statusCode=307/);
+  assert.match(redirect, /res\.statusCode\s*=\s*307/);
   assert.match(redirect, /getAllowedIds\(\)\.has\(id\)/);
   assert.match(proxy, /stream\.pipe\(res\)/);
 });

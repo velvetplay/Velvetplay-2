@@ -285,3 +285,19 @@ test('video Buy Minutes appears only when the wallet is empty and the insufficie
   );
   assert.match(timeUpdate, /showVideoInsufficientMinutes\(/);
 });
+
+ 
+test('Google Drive playback uses a lightweight redirect with the original proxy retained as fallback', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const redirect = fs.readFileSync(path.join(__dirname, '..', 'api', 'video', 'redirect.js'), 'utf8');
+  const proxy = fs.readFileSync(path.join(__dirname, '..', 'api', 'video', 'stream.js'), 'utf8');
+
+  assert.match(app, /return drive\?"\/api\/video\/redirect\?"\+drive\.query:value/);
+  assert.match(app, /function creatorProxyFallbackUrl/);
+  assert.match(app, /video\.dataset\.driveFallbackUrl=creatorProxyFallbackUrl\(selectedVideoUrl\)/);
+  assert.match(app, /video\.dataset\.driveFallbackAttempted!=="true"/);
+  assert.match(app, /video\.src=fallbackUrl/);
+  assert.match(redirect, /res\.statusCode=307/);
+  assert.match(redirect, /getAllowedIds\(\)\.has\(id\)/);
+  assert.match(proxy, /stream\.pipe\(res\)/);
+});

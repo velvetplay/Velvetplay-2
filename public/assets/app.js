@@ -119,21 +119,26 @@ let videoResumePromise=null;
 let videoPausePromise=Promise.resolve();
 
 function creatorKey(name){return String(name||"").replace(/[^A-Za-z]/g,"");}
-function creatorStreamUrl(value){
+function creatorDriveDetails(value){
 try{
 const url=new URL(String(value||""),location.href);
 const host=url.hostname.toLowerCase().replace(/^www\./,"");
-if(host==="drive.google.com"||host==="drive.usercontent.google.com"){
+if(host!=="drive.google.com"&&host!=="drive.usercontent.google.com")return null;
 const id=url.searchParams.get("id")||(url.pathname.match(/\/file\/d\/([^/]+)/)||[])[1];
-if(id){
+if(!id)return null;
 const params=new URLSearchParams({id});
 const resourceKey=url.searchParams.get("resourcekey");
 if(resourceKey&&/^[A-Za-z0-9_-]{1,256}$/.test(resourceKey))params.set("resourcekey",resourceKey);
-return "/api/video/stream?"+params.toString();
+return {id,query:params.toString()};
+}catch{return null;}
 }
+function creatorStreamUrl(value){
+const drive=creatorDriveDetails(value);
+return drive?"/api/video/redirect?"+drive.query:value;
 }
-return value;
-}catch{return value;}
+function creatorProxyFallbackUrl(value){
+const drive=creatorDriveDetails(value);
+return drive?"/api/video/stream?"+drive.query:"";
 }
 function makeIdempotencyKey(){
 if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();
@@ -519,7 +524,10 @@ showVideoInsufficientMinutes("You don't have enough minutes to continue watching
 return;
 }
 lastVideoTime=0;
-video.src=creatorStreamUrl(activeCreatorPlaylist[activeCreatorPlaylistIndex]);
+const selectedVideoUrl=activeCreatorPlaylist[activeCreatorPlaylistIndex];
+video.dataset.driveFallbackUrl=creatorProxyFallbackUrl(selectedVideoUrl);
+video.dataset.driveFallbackAttempted="false";
+video.src=creatorStreamUrl(selectedVideoUrl);
 creatorPlayer.reset();
 status.className="video-status";
 status.textContent=activeCreatorPlaylistIndex===0?"Loading video...":"Loading next video...";
@@ -630,9 +638,18 @@ playlistAdvanceInProgress=false;
 }
 function handleCreatorError(){
 const status=document.getElementById("videoStatus");
+const video=document.getElementById("creatorVideo");
+const fallbackUrl=video&&video.dataset.driveFallbackUrl;
+if(fallbackUrl&&video.dataset.driveFallbackAttempted!=="true"){
+video.dataset.driveFallbackAttempted="true";
+status.className="video-status";
+status.textContent="Reconnecting to the video...";
+video.src=fallbackUrl;
+if(creatorPlayer)creatorPlayer.play();
+return;
+}
 status.className="video-status error";
 status.textContent="Playback stopped. No additional minutes will be used.";
-const video=document.getElementById("creatorVideo");
 if(video&&!video.paused)video.pause();
 }
 async function stopCreatorVideo(recordActivity=true,keepViewerCamera=false){

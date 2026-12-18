@@ -111,6 +111,16 @@ let activeCreatorPlaylistIndex=0;
 let playlistAdvanceInProgress=false;
 
 function creatorKey(name){return String(name||"").replace(/[^A-Za-z]/g,"");}
+function creatorStreamUrl(value){
+try{
+const url=new URL(String(value||""),location.href);
+if(url.hostname==="drive.google.com"||url.hostname==="drive.usercontent.google.com"){
+const id=url.searchParams.get("id")||(url.pathname.match(/\/file\/d\/([^/]+)/)||[])[1];
+if(id)return "/api/video/stream?id="+encodeURIComponent(id);
+}
+return value;
+}catch{return value;}
+}
 function makeIdempotencyKey(){
 if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();
 return "vp-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12);
@@ -458,7 +468,7 @@ status.textContent="You don't have enough minutes to continue watching.";
 return;
 }
 lastVideoTime=0;
-video.src=activeCreatorPlaylist[activeCreatorPlaylistIndex];
+video.src=creatorStreamUrl(activeCreatorPlaylist[activeCreatorPlaylistIndex]);
 creatorPlayer.reset();
 status.className="video-status";
 status.textContent=activeCreatorPlaylistIndex===0?"Loading video...":"Loading next video...";

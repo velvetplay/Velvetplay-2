@@ -70,3 +70,38 @@ test('static file serving rejects path traversal', async () => {
     assert.equal(await response.text(), 'Forbidden');
   });
 });
+
+test('Google Drive stream route receives the native Node response', async () => {
+  const streamPath = require.resolve('../api/video/stream.js');
+  const previous = require.cache[streamPath];
+  let called = false;
+
+  require.cache[streamPath] = {
+    id: streamPath,
+    filename: streamPath,
+    loaded: true,
+    exports: (req, res) => {
+      called = true;
+      assert.equal(req.query.id, 'test-drive-id');
+      res.statusCode = 206;
+      res.setHeader('Content-Type', 'video/mp4');
+      res.end('stream-bytes');
+    }
+  };
+
+  try {
+    await withServer(async baseUrl => {
+      const response = await fetch(
+        `${baseUrl}/api/video/stream?id=test-drive-id`
+      );
+
+      assert.equal(response.status, 206);
+      assert.match(response.headers.get('content-type') || '', /video\/mp4/);
+      assert.equal(await response.text(), 'stream-bytes');
+      assert.equal(called, true);
+    });
+  } finally {
+    if (previous) require.cache[streamPath] = previous;
+    else delete require.cache[streamPath];
+  }
+});

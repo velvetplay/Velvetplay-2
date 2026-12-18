@@ -63,7 +63,9 @@ function createDriveStreamHandler({ fetchImpl = fetch, getAllowedIds = getAllowe
 
     res.statusCode = upstream.status;
     res.setHeader("Content-Type", contentType.startsWith("video/") ? contentType : "video/mp4");
-    res.setHeader("Accept-Ranges", upstream.headers.get("accept-ranges") || "bytes");
+    const acceptRanges = upstream.headers.get("accept-ranges");
+    if (acceptRanges) res.setHeader("Accept-Ranges", acceptRanges);
+    res.setHeader("Content-Disposition", "inline");
     res.setHeader("Cache-Control", "private, no-store, max-age=0");
     for (const name of ["content-length", "content-range", "last-modified", "etag"]) {
       const value = upstream.headers.get(name);
@@ -79,7 +81,7 @@ function createDriveStreamHandler({ fetchImpl = fetch, getAllowedIds = getAllowe
     stream.on("error", () => {
       if (!res.writableEnded) res.destroy();
     });
-    req.on("close", () => {
+    res.on("close", () => {
       if (!res.writableEnded) stream.destroy();
     });
     stream.pipe(res);

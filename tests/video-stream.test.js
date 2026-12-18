@@ -31,10 +31,9 @@ test('Google Drive allowlist includes every configured creator video ID', () => 
   );
   const configuredIds = new Set();
   const patterns = [
-    /drive\\.google\\.com\\/[^"'\\s]*?[?&]id=([A-Za-z0-9_-]{10,100})/g,
-    /drive\\.google\\.com\\/file\\/d\\/([A-Za-z0-9_-]{10,100})/g,
-    /drive\\.usercontent\\.googleusercontent\\.com\\/download\\?id=([A-Za-z0-9_-]{10,100})/g,
-    /drive\\.usercontent\\.google\\.com\\/download\\?id=([A-Za-z0-9_-]{10,100})/g
+    /drive\.google\.com\/[^"'\s]*?[?&]id=([A-Za-z0-9_-]{10,100})/g,
+    /drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,100})/g,
+    /drive\.usercontent\.google\.com\/download\?id=([A-Za-z0-9_-]{10,100})/g
   ];
   for (const pattern of patterns) {
     for (const match of catalog.matchAll(pattern)) configuredIds.add(match[1]);

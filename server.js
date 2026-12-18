@@ -295,6 +295,7 @@ async function routeRequest(req, res) {
     '/api/session': require('./api/session.js'),
     '/api/me': require('./api/me.js'),
     '/api/video/usage': require('./api/video/usage.js'),
+    '/api/video/stream': require('./api/video/stream.js'),
     '/api/payments/stk': require('./api/payments/stk.js')
   };
 

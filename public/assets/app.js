@@ -425,9 +425,10 @@ showPage("videos");
 }
 
 async function openCreatorVideoInternal(){
-if(!currentCreator)return;
+const creator=currentCreator;
+if(!creator)return;
 document.getElementById("callScreen").classList.add("watching");
-const key=creatorKey(currentCreator.name);
+const key=creatorKey(creator.name);
 const configuredVideos=creatorVideoUrls[key];
 const playlist=Array.isArray(configuredVideos)?configuredVideos:(configuredVideos?[configuredVideos]:[]);
 const video=document.getElementById("creatorVideo");
@@ -436,7 +437,7 @@ const status=document.getElementById("videoStatus");
 if(!playlist.length){
 stopViewerCamera();
 status.className="video-status error";
-status.textContent="This creator's video is not available yet.";
+status.textContent=creator.name+"'s video is not available yet.";
 area.classList.add("show");
 return;
 }
@@ -448,6 +449,7 @@ area.classList.add("show");
 return;
 }
 const previousSessionStopped=await stopCreatorVideo(false,true);
+if(currentCreator!==creator)return;
 if(!previousSessionStopped){
 stopViewerCamera();
 status.className="video-status error";
@@ -456,17 +458,17 @@ area.classList.add("show");
 return;
 }
 if(!creatorVideoHistoryOpen){if(velvetRoute.overlay==="call"){velvetRoute={page:"videos",overlay:null};history.replaceState({velvetPlay:true,page:"videos",overlay:null},"",location.pathname+location.search);}pushVelvetRoute("videos","video");creatorVideoHistoryOpen=true;}
-activeCreatorVideo=currentCreator;
+activeCreatorVideo=creator;
 pendingVideoSeconds=0;
 pendingVideoEvent=null;
 pendingVideoSessionId=null;
 lastVideoTime=0;
-document.getElementById("videoCreatorName").textContent=currentCreator.name;
+document.getElementById("videoCreatorName").textContent=creator.name;
 updateVideoMinutes();
 status.className="video-status";
 status.textContent="Starting video...";
 area.classList.add("show");
-addActivity("Started video · "+currentCreator.name);
+addActivity("Started video · "+creator.name);
 document.getElementById("callScreen").classList.add("watching");
 activeCreatorPlaylist=playlist.slice();
 activeCreatorPlaylistIndex=0;

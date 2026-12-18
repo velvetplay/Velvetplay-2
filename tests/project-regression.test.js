@@ -250,3 +250,15 @@ test('declining any call returns to creator profiles and restarts the 15-second 
   assert.match(navigation, /page==="videos"&&automaticCallFlowEnabled&&!automaticCallCurrent\)scheduleAutomaticCall\(AUTO_CALL_REPEAT_DELAY_MS\)/);
   assert.match(app, /const AUTO_CALL_REPEAT_DELAY_MS=15000/);
 });
+
+test('video usage idempotency fallback always generates a valid UUID', () => {
+  const app = fs.readFileSync(path.join(publicDir, 'assets', 'app.js'), 'utf8');
+  const handler = app.slice(
+    app.indexOf('function makeIdempotencyKey()'),
+    app.indexOf('function availableViewingSeconds()')
+  );
+  assert.match(handler, /return hex\.slice\(0,8\).*hex\.slice\(20\)/);
+  assert.match(handler, /bytes\[6\].*64/);
+  assert.match(handler, /bytes\[8\].*128/);
+  assert.doesNotMatch(handler, /return "vp-"/);
+});

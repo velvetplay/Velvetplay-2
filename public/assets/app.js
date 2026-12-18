@@ -122,9 +122,15 @@ function creatorKey(name){return String(name||"").replace(/[^A-Za-z]/g,"");}
 function creatorStreamUrl(value){
 try{
 const url=new URL(String(value||""),location.href);
-if(url.hostname==="drive.google.com"||url.hostname==="drive.usercontent.google.com"){
-const id=url.searchParams.get("id")||(url.pathname.match(/\/file\/d\/([^/]+)/)||[])[1];
-if(id)return "/api/video/stream?id="+encodeURIComponent(id);
+const host=url.hostname.toLowerCase().replace(/^www\\./,"");
+if(host==="drive.google.com"||host==="drive.usercontent.google.com"){
+const id=url.searchParams.get("id")||(url.pathname.match(/\\/file\\/d\\/([^/]+)/)||[])[1];
+if(id){
+const params=new URLSearchParams({id});
+const resourceKey=url.searchParams.get("resourcekey");
+if(resourceKey&&/^[A-Za-z0-9_-]{1,256}$/.test(resourceKey))params.set("resourcekey",resourceKey);
+return "/api/video/stream?"+params.toString();
+}
 }
 return value;
 }catch{return value;}

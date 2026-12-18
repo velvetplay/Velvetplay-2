@@ -26,7 +26,7 @@ const creators=[
 {name:"Lizzy ❤️",age:29,country:"Uganda",flag:"🇺🇬",online:true,image:"1YcvocbC5H6v1YFuMDODw4G6MxAOQWFGg"},
 {name:"Fabella 🥵",age:24,country:"Canada",flag:"🇨🇦",online:true,image:"1mabtr2ojA3aETuVNduE9O06-VeJ3PA0Y"},
 {name:"Nyxilla🌸",age:27,country:"USA",flag:"🇺🇸",online:true,image:"1nWbT2AIvvykueqEsNYGe2VFuFCzcr2ET"},
-{name:"Nanah😜",age:24,country:"Australia",flag:"🇦🇺",online:true,image:"https://www.dropbox.com/scl/fi/y7rkznn1yoxi9ldzwl0u1/IMG_20261121_053752_256.jpg?rlkey=jru79nmzlb8zmsdle7wbsyeik&st=wpwucxk2&raw=1"},
+{name:"Nanah😜",age:24,country:"Australia",flag:"🇦🇺",online:true,image:"185RubX2NSCm5Skow5DgjJNbZbUSYzkw4"},
 {name:"Maximilla 🥵",age:29,country:"Canada",flag:"🇨🇦",online:true,image:"1rDl8sWxdfS8BVIDzEQjMV_BGXjZYPTb5"},
 {name:"Brixa🥵",age:26,country:"USA",flag:"🇺🇸",online:true,image:"17OSMt79xU2nlI2nQFU6UJE0qEDtHRJgS"}
 ];

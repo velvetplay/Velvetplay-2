@@ -1,0 +1,116 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { EventEmitter, once } = require('node:events');
+const { Writable } = require('node:stream');
+
+const {
+  createDriveStreamHandler,
+  getAllowedDriveIds
+} = require('../api/video/stream');
+
+function makeResponse() {
+  const chunks = [];
+  const response = new Writable({
+    write(chunk, encoding, callback) {
+      chunks.push(Buffer.from(chunk));
+      callback();
+    }
+  });
+  response.headers = {};
+  response.setHeader = (name, value) => {
+    response.headers[name.toLowerCase()] = value;
+  };
+  response.bodyText = () => Buffer.concat(chunks).toString('utf8');
+  return response;
+}
+
+test('Google Drive allowlist includes every configured creator video ID', () => {
+  const catalog = require('node:fs').readFileSync(
+    require('node:path').join(__dirname, '..', 'public', 'assets', 'catalog.js'),
+    'utf8'
+  );
+  const configuredIds = new Set();
+  const patterns = [
+    /drive\\.google\\.com\\/[^"'\\s]*?[?&]id=([A-Za-z0-9_-]{10,100})/g,
+    /drive\\.google\\.com\\/file\\/d\\/([A-Za-z0-9_-]{10,100})/g,
+    /drive\\.usercontent\\.googleusercontent\\.com\\/download\\?id=([A-Za-z0-9_-]{10,100})/g,
+    /drive\\.usercontent\\.google\\.com\\/download\\?id=([A-Za-z0-9_-]{10,100})/g
+  ];
+  for (const pattern of patterns) {
+    for (const match of catalog.matchAll(pattern)) configuredIds.add(match[1]);
+  }
+
+  for (const id of configuredIds) {
+    assert.ok(getAllowedDriveIds().has(id), `Missing Drive ID ${id} from stream allowlist`);
+  }
+});
+
+test('Google Drive stream forwards byte ranges and streams video inline', async () => {
+  let requestedUrl;
+  let requestedOptions;
+  const payload = Buffer.from('video-range-payload');
+  const handler = createDriveStreamHandler({
+    getAllowedIds: () => new Set(['1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al']),
+    fetchImpl: async (url, options) => {
+      requestedUrl = url;
+      requestedOptions = options;
+      return new Response(payload, {
+        status: 206,
+        headers: {
+          'Content-Type': 'video/mp4',
+          'Content-Length': String(payload.length),
+          'Content-Range': `bytes 100-119/1000`,
+          'Accept-Ranges': 'bytes'
+        }
+      });
+    }
+  });
+
+  const req = new EventEmitter();
+  req.method = 'GET';
+  req.query = { id: '1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al' };
+  req.headers = { range: 'bytes=100-119' };
+  const res = makeResponse();
+  const finished = once(res, 'finish');
+
+  await handler(req, res);
+  await finished;
+
+  assert.equal(requestedUrl.hostname, 'drive.usercontent.google.com');
+  assert.equal(requestedUrl.searchParams.get('id'), req.query.id);
+  assert.equal(requestedOptions.headers.Range, 'bytes=100-119');
+  assert.equal(res.statusCode, 206);
+  assert.equal(res.headers['content-type'], 'video/mp4');
+  assert.equal(res.headers['content-disposition'], 'inline');
+  assert.equal(res.headers['content-range'], 'bytes 100-119/1000');
+  assert.equal(res.bodyText(), payload.toString('utf8'));
+});
+
+test('Google Drive stream rejects IDs not present in the allowlist without fetching', async () => {
+  let fetchCalls = 0;
+  const handler = createDriveStreamHandler({
+    getAllowedIds: () => new Set(['allowed-drive-file-id']),
+    fetchImpl: async () => {
+      fetchCalls += 1;
+      throw new Error('Must not fetch an unapproved ID');
+    }
+  });
+  const req = { method: 'GET', query: { id: 'other-drive-file-id' }, headers: {} };
+  const res = {
+    statusCode: 200,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(value) {
+      this.body = value;
+      return this;
+    }
+  };
+
+  await handler(req, res);
+
+  assert.equal(res.statusCode, 404);
+  assert.deepEqual(res.body, { error: 'Video not found' });
+  assert.equal(fetchCalls, 0);
+});

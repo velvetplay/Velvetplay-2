@@ -122,9 +122,9 @@ function creatorKey(name){return String(name||"").replace(/[^A-Za-z]/g,"");}
 function creatorStreamUrl(value){
 try{
 const url=new URL(String(value||""),location.href);
-const host=url.hostname.toLowerCase().replace(/^www\\./,"");
+const host=url.hostname.toLowerCase().replace(/^www\./,"");
 if(host==="drive.google.com"||host==="drive.usercontent.google.com"){
-const id=url.searchParams.get("id")||(url.pathname.match(/\\/file\\/d\\/([^/]+)/)||[])[1];
+const id=url.searchParams.get("id")||(url.pathname.match(/\/file\/d\/([^/]+)/)||[])[1];
 if(id){
 const params=new URLSearchParams({id});
 const resourceKey=url.searchParams.get("resourcekey");

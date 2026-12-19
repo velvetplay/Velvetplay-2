@@ -1,6 +1,6 @@
 "use strict";
 
-const { Readable } = require("stream");
+const { Readable, Transform } = require("stream");
 const {
   DEFAULT_CHUNK_SIZE,
   parseByteRange,
@@ -134,6 +134,7 @@ function createDriveStreamHandler({
           : null;
         await cancelBody(probe);
         if (!probeRange || probeRange.start !== 0 || probeRange.end !== 0) {
+          clearTimeout(timeout);
           return sendJson(res, 502, { error: "Google Drive could not confirm the video size" });
         }
         const count = Math.min(parsedRange.suffix, chunkSize, probeRange.total);
@@ -187,6 +188,17 @@ function createDriveStreamHandler({
       });
     }
 
+    let sourceStream = null;
+    if (req.method !== "HEAD" && upstream.body) {
+      try {
+        sourceStream = Readable.fromWeb(upstream.body);
+      } catch {
+        await cancelBody(upstream);
+        clearTimeout(timeout);
+        return sendJson(res, 502, { error: "Google Drive video stream was unavailable" });
+      }
+    }
+
     res.statusCode = 206;
     res.setHeader("Content-Type", contentType.toLowerCase().startsWith("video/")
       ? contentType
@@ -204,34 +216,58 @@ function createDriveStreamHandler({
       if (value) res.setHeader(name, value);
     }
 
-    if (req.method === "HEAD" || !upstream.body) {
+    if (req.method === "HEAD" || !sourceStream) {
       await cancelBody(upstream);
       clearTimeout(timeout);
       return res.end();
     }
 
-    let stream;
-    try {
-      stream = Readable.fromWeb(upstream.body);
-    } catch {
-      await cancelBody(upstream);
-      clearTimeout(timeout);
-      return sendJson(res, 502, { error: "Google Drive video stream was unavailable" });
-    }
+    let sent = 0;
+    const limiter = new Transform({
+      transform(chunk, encoding, callback) {
+        const remaining = validated.length - sent;
+        if (remaining <= 0) {
+          sourceStream.unpipe(limiter);
+          sourceStream.destroy();
+          this.end();
+          callback();
+          return;
+        }
+        if (chunk.length > remaining) {
+          sent += remaining;
+          sourceStream.unpipe(limiter);
+          sourceStream.destroy();
+          callback(null, chunk.subarray(0, remaining));
+          this.end();
+          return;
+        }
+        sent += chunk.length;
+        callback(null, chunk);
+      },
+      flush(callback) {
+        if (sent !== validated.length) {
+          callback(new Error("Google Drive returned an incomplete byte range"));
+          return;
+        }
+        callback();
+      }
+    });
 
-    stream.on("error", error => {
+    const failStream = error => {
       clearTimeout(timeout);
       if (!res.writableEnded && typeof res.destroy === "function") res.destroy(error);
-    });
-    stream.on("end", () => clearTimeout(timeout));
-    stream.on("close", () => clearTimeout(timeout));
+    };
+    sourceStream.on("error", failStream);
+    limiter.on("error", failStream);
+    limiter.on("end", () => clearTimeout(timeout));
     res.on("close", () => {
       if (!res.writableEnded && !res.writableFinished) {
         controller.abort();
-        stream.destroy();
+        sourceStream.destroy();
+        limiter.destroy();
       }
     });
-    stream.pipe(res);
+    sourceStream.pipe(limiter).pipe(res);
   };
 }
 

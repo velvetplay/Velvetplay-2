@@ -47,7 +47,7 @@ test('Google Drive allowlist includes every configured creator video ID', () => 
 test('Google Drive stream forwards byte ranges and streams video inline', async () => {
   let requestedUrl;
   let requestedOptions;
-  const payload = Buffer.from('video-range-payload');
+  const payload = Buffer.from('video-range-payload!');
   const handler = createDriveStreamHandler({
     getAllowedIds: () => new Set(['1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al']),
     fetchImpl: async (url, options) => {

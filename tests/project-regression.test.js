@@ -299,7 +299,7 @@ test('Google Drive playback uses a lightweight redirect with the original proxy 
   assert.match(app, /video\.src=fallbackUrl/);
   assert.match(redirect, /res\.statusCode\s*=\s*307/);
   assert.match(redirect, /getAllowedIds\(\)\.has\(id\)/);
-  assert.match(proxy, /stream\.pipe\(res\)/);
+  assert.match(proxy, /sourceStream\.pipe\(limiter\)\.pipe\(res\)/);
 });
 
 

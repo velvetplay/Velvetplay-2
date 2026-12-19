@@ -347,3 +347,32 @@ test('Drive confirmation HTML is parsed safely before a bounded video range is s
   assert.equal(res.statusCode, 206);
   assert.equal(res.bodyText(), 'video');
 });
+
+
+test('proxy never forwards more bytes than the validated Content-Range', async () => {
+  const id = '1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al';
+  const handler = createDriveStreamHandler({
+    getAllowedIds: () => new Set([id]),
+    fetchImpl: async () => new Response(Buffer.from('0123456789'), {
+      status: 206,
+      headers: {
+        'Content-Type': 'video/mp4',
+        'Content-Length': '5',
+        'Content-Range': 'bytes 0-4/1000'
+      }
+    })
+  });
+  const req = new EventEmitter();
+  req.method = 'GET';
+  req.query = { id };
+  req.headers = { range: 'bytes=0-4' };
+  const res = makeResponse();
+  const finished = once(res, 'finish');
+
+  await handler(req, res);
+  await finished;
+
+  assert.equal(res.statusCode, 206);
+  assert.equal(res.headers['content-length'], '5');
+  assert.equal(res.bodyText(), '01234');
+});

@@ -47,7 +47,7 @@ test('Google Drive allowlist includes every configured creator video ID', () => 
 test('Google Drive stream forwards byte ranges and streams video inline', async () => {
   let requestedUrl;
   let requestedOptions;
-  const payload = Buffer.from('video-range-payload');
+  const payload = Buffer.from('video-range-payload!');
   const handler = createDriveStreamHandler({
     getAllowedIds: () => new Set(['1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al']),
     fetchImpl: async (url, options) => {
@@ -185,4 +185,194 @@ test('Google Drive stream rejects malformed resource keys without fetching', asy
   assert.equal(res.statusCode, 400);
   assert.deepEqual(res.body, { error: 'Invalid Google Drive resource key' });
   assert.equal(fetchCalls, 0);
+});
+
+
+test('missing Range is converted to a bounded first chunk instead of a full-file request', async () => {
+  let upstreamRange;
+  const payload = Buffer.from('first');
+  const handler = createDriveStreamHandler({
+    getAllowedIds: () => new Set(['1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al']),
+    fetchImpl: async (url, options) => {
+      upstreamRange = options.headers.Range;
+      return new Response(payload, {
+        status: 206,
+        headers: {
+          'Content-Type': 'video/mp4',
+          'Content-Length': String(payload.length),
+          'Content-Range': 'bytes 0-4/1000'
+        }
+      });
+    }
+  });
+  const req = new EventEmitter();
+  req.method = 'GET';
+  req.query = { id: '1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al' };
+  req.headers = {};
+  const res = makeResponse();
+  const finished = once(res, 'finish');
+
+  await handler(req, res);
+  await finished;
+
+  assert.equal(upstreamRange, 'bytes=0-1048575');
+  assert.equal(res.statusCode, 206);
+  assert.equal(res.headers['content-range'], 'bytes 0-4/1000');
+  assert.equal(res.bodyText(), 'first');
+});
+
+test('malformed or multi-range requests are rejected before contacting Drive', async () => {
+  let fetchCalls = 0;
+  const handler = createDriveStreamHandler({
+    getAllowedIds: () => new Set(['1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al']),
+    fetchImpl: async () => {
+      fetchCalls += 1;
+      throw new Error('Drive must not be contacted');
+    }
+  });
+  const req = new EventEmitter();
+  req.method = 'GET';
+  req.query = { id: '1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al' };
+  req.headers = { range: 'bytes=0-10,20-30' };
+  const res = makeResponse();
+  const finished = once(res, 'finish');
+
+  await handler(req, res);
+  await finished;
+
+  assert.equal(res.statusCode, 416);
+  assert.equal(fetchCalls, 0);
+});
+
+test('an upstream that ignores Range and returns 200 is never streamed', async () => {
+  let canceled = false;
+  const handler = createDriveStreamHandler({
+    getAllowedIds: () => new Set(['1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al']),
+    fetchImpl: async () => ({
+      status: 200,
+      ok: true,
+      headers: new Headers({ 'Content-Type': 'video/mp4' }),
+      body: { cancel: async () => { canceled = true; } }
+    })
+  });
+  const req = new EventEmitter();
+  req.method = 'GET';
+  req.query = { id: '1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al' };
+  req.headers = { range: 'bytes=0-10' };
+  const res = makeResponse();
+  const finished = once(res, 'finish');
+
+  await handler(req, res);
+  await finished;
+
+  assert.equal(res.statusCode, 502);
+  assert.equal(canceled, true);
+  assert.equal(res.bodyText().includes('Google Drive ignored'), true);
+});
+
+test('an upstream 206 with a mismatched Content-Range is rejected', async () => {
+  let canceled = false;
+  const handler = createDriveStreamHandler({
+    getAllowedIds: () => new Set(['1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al']),
+    fetchImpl: async () => ({
+      status: 206,
+      ok: true,
+      headers: new Headers({
+        'Content-Type': 'video/mp4',
+        'Content-Range': 'bytes 101-110/1000'
+      }),
+      body: { cancel: async () => { canceled = true; } }
+    })
+  });
+  const req = new EventEmitter();
+  req.method = 'GET';
+  req.query = { id: '1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al' };
+  req.headers = { range: 'bytes=100-110' };
+  const res = makeResponse();
+  const finished = once(res, 'finish');
+
+  await handler(req, res);
+  await finished;
+
+  assert.equal(res.statusCode, 502);
+  assert.equal(canceled, true);
+});
+
+
+test('Drive confirmation HTML is parsed safely before a bounded video range is streamed', async () => {
+  let calls = 0;
+  let confirmationUrl;
+  let upstreamRange;
+  const id = '1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al';
+  const html = '<form action="/download" method="get">' +
+    '<input type="hidden" name="id" value="' + id + '">' +
+    '<input type="hidden" name="confirm" value="confirmation-token">' +
+    '</form>';
+  const payload = Buffer.from('video');
+  const handler = createDriveStreamHandler({
+    getAllowedIds: () => new Set([id]),
+    fetchImpl: async (url, options) => {
+      calls += 1;
+      upstreamRange = options.headers.Range;
+      if (calls === 1) {
+        return new Response(html, {
+          status: 200,
+          headers: { 'Content-Type': 'text/html; charset=utf-8' }
+        });
+      }
+      confirmationUrl = url.toString();
+      return new Response(payload, {
+        status: 206,
+        headers: {
+          'Content-Type': 'video/mp4',
+          'Content-Length': String(payload.length),
+          'Content-Range': 'bytes 0-4/1000'
+        }
+      });
+    }
+  });
+  const req = new EventEmitter();
+  req.method = 'GET';
+  req.query = { id };
+  req.headers = {};
+  const res = makeResponse();
+  const finished = once(res, 'finish');
+
+  await handler(req, res);
+  await finished;
+
+  assert.equal(calls, 2);
+  assert.equal(new URL(confirmationUrl).searchParams.get('confirm'), 'confirmation-token');
+  assert.equal(upstreamRange, 'bytes=0-1048575');
+  assert.equal(res.statusCode, 206);
+  assert.equal(res.bodyText(), 'video');
+});
+
+
+test('proxy never forwards more bytes than the validated Content-Range', async () => {
+  const id = '1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al';
+  const handler = createDriveStreamHandler({
+    getAllowedIds: () => new Set([id]),
+    fetchImpl: async () => new Response(Buffer.from('0123456789'), {
+      status: 206,
+      headers: {
+        'Content-Type': 'video/mp4',
+        'Content-Length': '5',
+        'Content-Range': 'bytes 0-4/1000'
+      }
+    })
+  });
+  const req = new EventEmitter();
+  req.method = 'GET';
+  req.query = { id };
+  req.headers = { range: 'bytes=0-4' };
+  const res = makeResponse();
+  const finished = once(res, 'finish');
+
+  await handler(req, res);
+  await finished;
+
+  assert.equal(res.statusCode, 206);
+  assert.equal(res.headers['content-length'], '5');
+  assert.equal(res.bodyText(), '01234');
 });

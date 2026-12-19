@@ -299,5 +299,27 @@ test('Google Drive playback uses a lightweight redirect with the original proxy 
   assert.match(app, /video\.src=fallbackUrl/);
   assert.match(redirect, /res\.statusCode\s*=\s*307/);
   assert.match(redirect, /getAllowedIds\(\)\.has\(id\)/);
-  assert.match(proxy, /stream\.pipe\(res\)/);
+  assert.match(proxy, /sourceStream\.pipe\(limiter\)\.pipe\(res\)/);
+});
+
+
+test('local Node server routes the Google Drive redirect endpoint', async () => {
+  const { routeRequest } = require('../server');
+  const { EventEmitter } = require('node:events');
+  const req = new EventEmitter();
+  req.url = '/api/video/redirect?id=1kHj7Na9WSCfoUVsGTsY5dTx7eCEHsCDc';
+  req.method = 'GET';
+  req.headers = {};
+  const res = new EventEmitter();
+  res.headers = {};
+  res.statusCode = 200;
+  res.writableEnded = false;
+  res.setHeader = (name, value) => { res.headers[name.toLowerCase()] = value; };
+  res.end = () => { res.writableEnded = true; };
+
+  await routeRequest(req, res);
+
+  assert.equal(res.statusCode, 307);
+  assert.equal(new URL(res.headers.location).hostname, 'drive.usercontent.google.com');
+  assert.equal(res.writableEnded, true);
 });

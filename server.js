@@ -1,4 +1,3 @@
-
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -120,7 +119,7 @@ async function readJsonBody(req) {
 }
 
 function createResponse(res) {
-  return {
+  const response = {
     status(code) {
       res.statusCode = code;
       return this;
@@ -145,10 +144,25 @@ function createResponse(res) {
       res.end(JSON.stringify(payload));
     },
 
+    end() {
+      if (!res.writableEnded) res.end();
+    },
+
     setHeader(name, value) {
       res.setHeader(name, value);
     }
   };
+
+  Object.defineProperty(response, 'statusCode', {
+    get() {
+      return res.statusCode;
+    },
+    set(value) {
+      res.statusCode = value;
+    }
+  });
+
+  return response;
 }
 
 function isInsideDirectory(parent, target) {
@@ -289,7 +303,9 @@ async function routeRequest(req, res) {
 
   req.query = Object.fromEntries(url.searchParams.entries());
   req.cookies = parseCookies(req.headers.cookie || '');
-  req.body = await readJsonBody(req);
+  req.body = ['GET', 'HEAD'].includes(req.method)
+    ? {}
+    : await readJsonBody(req);
 
   const routeMap = {
     '/api/session': require('./api/session.js'),
@@ -303,6 +319,11 @@ async function routeRequest(req, res) {
   // Do not wrap the native response in the JSON helper used by other API routes.
   if (pathname === '/api/video/stream') {
     return require('./api/video/stream.js')(req, res);
+  }
+
+  // Keep the redirect handler compatible with both Vercel and the local Node server.
+  if (pathname === '/api/video/redirect') {
+    return require('./api/video/redirect.js')(req, createResponse(res));
   }
 
   if (routeMap[pathname]) {

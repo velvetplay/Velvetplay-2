@@ -19,7 +19,7 @@ function VelvetPlayer(video,host,o){
 o=o||{};
 const vol='<input class="vp-vol" type="range" min="0" max="1" step="0.05" aria-label="Volume">';
 host.insertAdjacentHTML("beforeend",
-'<div class="vp-surface"></div><div class="vp-rip l"></div><div class="vp-rip r"></div><div class="vp-spin"></div>'+
+'<div class="vp-surface"></div><div class="vp-rip l"></div><div class="vp-rip r"></div><div class="vp-wave-loader" aria-hidden="true"><div class="vp-wave-ring">'+Array.from({length:20},(_,i)=>'<div class="vp-wave-arm" style="--i:'+i+'"><div class="vp-wave-pill"></div></div>').join('')+'</div><div class="vp-wave-label">Loading video</div></div>'+
 '<div class="vp-center"><button class="vp-sound" type="button">▶ Play with sound</button></div>'+
 '<div class="vp-menu" role="menu"><b>Playback speed</b>'+VP_SPEEDS.map(s=>'<button type="button" role="menuitemradio" data-r="'+s+'">'+s+'×'+(s===1?' (Normal)':'')+'</button>').join("")+'<div class="vp-vol-menu"><b>Volume</b>'+vol+'</div></div>'+
 '<div class="vp-bar"><div class="vp-seek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0"><div class="vp-track"><div class="vp-buf"></div><div class="vp-fill"></div><div class="vp-thumb"></div></div><div class="vp-tip"></div></div>'+
@@ -55,7 +55,11 @@ if(o.canPlay&&!o.canPlay())return;
 const p=video.play();
 if(p&&p.catch)p.catch(e=>{
 if(e&&e.name==="NotAllowedError"){P.needTap(true);if(o.blocked)o.blocked();}
-else if(e&&e.name!=="AbortError"){if(o.onError)o.onError(e);else status("This video could not be played.",true);}
+else if(e&&e.name!=="AbortError"){
+/* A play() promise can reject transiently while the media request is still resolving.
+   Let the video element error event report a confirmed playback failure instead. */
+if(video.error&&o.onError)o.onError(video.error);
+}
 });
 };
 P.toggle=()=>{video.paused||video.ended?P.play():video.pause();};

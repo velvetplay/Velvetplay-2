@@ -18,9 +18,54 @@
   window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
-<link rel="stylesheet" href="/assets/app.css?v=20261218-drive-direct-1">
+<link rel="stylesheet" href="/assets/app.css?v=20261219-wave-loader-1">
 </head>
 <body>
+<!-- VelvetPlay entrance loader -->
+<div id="loader" role="status" aria-live="polite" aria-label="Getting things ready">
+  <div class="ring" aria-hidden="true"></div>
+  <div class="pct" id="pct">0%</div>
+  <div class="txt">Getting things ready</div>
+</div>
+<script>
+(function () {
+  const loader = document.getElementById("loader");
+  if (!loader) return;
+  const ring = loader.querySelector(".ring");
+  const pct = document.getElementById("pct");
+  for (let i = 0; i < 20; i++) {
+    const arm = document.createElement("div");
+    arm.className = "arm";
+    arm.style.setProperty("--i", i);
+    arm.innerHTML = '<div class="pill"></div>';
+    ring.appendChild(arm);
+  }
+  let progress = 0;
+  let pageLoaded = document.readyState === "complete";
+  let hidden = false;
+  const counter = setInterval(() => {
+    if (progress < 90) {
+      progress++;
+      pct.textContent = progress + "%";
+    }
+  }, 40);
+  function finishIfReady() {
+    if (hidden || !pageLoaded || Date.now() - startedAt < 4000) return;
+    hidden = true;
+    clearInterval(counter);
+    pct.textContent = "100%";
+    setTimeout(() => {
+      loader.classList.add("hide");
+      setTimeout(() => loader.remove(), 700);
+    }, 400);
+  }
+  const startedAt = Date.now();
+  window.addEventListener("load", () => { pageLoaded = true; finishIfReady(); }, { once: true });
+  if (pageLoaded) finishIfReady();
+  setTimeout(finishIfReady, 4000);
+})();
+</script>
+
 <div class="app">
 <header>
  <div class="brand">Velvet<span>Play</span> <small style="font-size:10px;color:#d7c5e0">18+</small></div>
@@ -190,7 +235,7 @@
 
 <script defer src="https://assets.mediadelivery.net/playerjs/player-0.1.0.min.js"></script>
 <script defer src="/assets/catalog.js?v=20261218-drive-direct-1"></script>
-<script defer src="/assets/player.js?v=20261207-3"></script>
-<script defer src="/assets/app.js?v=20261218-drive-direct-1"></script>
+<script defer src="/assets/player.js?v=20261219-wave-loader-1"></script>
+<script defer src="/assets/app.js?v=20261219-wave-loader-1"></script>
 </body>
 </html>

@@ -7,6 +7,8 @@ const {
   parseContentRange,
   parseUnsatisfiedContentRange,
   fetchGoogleResponse,
+  parseGoogleDriveConfirmationForm,
+  readLimitedResponseText,
   cancelBody
 } = require("../../lib/drive-video");
 
@@ -116,11 +118,30 @@ function createDriveStreamHandler({
 
     async function fetchRange(start, end) {
       headers.Range = "bytes=" + start + "-" + end;
-      return fetchGoogleResponse(fetchImpl, url, {
+      const options = {
         method: "GET",
         headers: { ...headers },
         signal: controller.signal
-      });
+      };
+      let response = await fetchGoogleResponse(fetchImpl, url, options);
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.toLowerCase().includes("text/html")) {
+        const html = await readLimitedResponseText(response, 64 * 1024);
+        const confirmationUrl = parseGoogleDriveConfirmationForm(
+          html,
+          url.toString(),
+          id
+        );
+        if (!confirmationUrl) {
+          throw new Error("Google Drive returned an unsupported confirmation page");
+        }
+        response = await fetchGoogleResponse(
+          fetchImpl,
+          confirmationUrl,
+          options
+        );
+      }
+      return response;
     }
 
     let upstream;

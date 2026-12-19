@@ -476,7 +476,7 @@ lastVideoTime=0;
 document.getElementById("videoCreatorName").textContent=creator.name;
 updateVideoMinutes();
 status.className="video-status";
-status.textContent="Starting video...";
+status.textContent="";
 area.classList.add("show");
 addActivity("Started video · "+creator.name);
 document.getElementById("callScreen").classList.add("watching");
@@ -530,7 +530,7 @@ video.dataset.driveFallbackAttempted="false";
 video.src=creatorStreamUrl(selectedVideoUrl);
 creatorPlayer.reset();
 status.className="video-status";
-status.textContent=activeCreatorPlaylistIndex===0?"Loading video...":"Loading next video...";
+status.textContent="";
 if(!activeVideoSessionId){
 let session;
 try{session=await enqueueVideoEvent({action:"start",creator:activeCreatorVideo.name});}

@@ -55,7 +55,11 @@ if(o.canPlay&&!o.canPlay())return;
 const p=video.play();
 if(p&&p.catch)p.catch(e=>{
 if(e&&e.name==="NotAllowedError"){P.needTap(true);if(o.blocked)o.blocked();}
-else if(e&&e.name!=="AbortError"){\n/* A play() promise can reject transiently while the media request is still resolving.\n   Let the video element error event report a confirmed playback failure instead. */\nif(video.error&&o.onError)o.onError(video.error);\n}
+else if(e&&e.name!=="AbortError"){
+/* A play() promise can reject transiently while the media request is still resolving.
+   Let the video element error event report a confirmed playback failure instead. */
+if(video.error&&o.onError)o.onError(video.error);
+}
 });
 };
 P.toggle=()=>{video.paused||video.ended?P.play():video.pause();};

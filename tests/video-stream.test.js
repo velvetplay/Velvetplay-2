@@ -297,3 +297,53 @@ test('an upstream 206 with a mismatched Content-Range is rejected', async () => 
   assert.equal(res.statusCode, 502);
   assert.equal(canceled, true);
 });
+
+
+test('Drive confirmation HTML is parsed safely before a bounded video range is streamed', async () => {
+  let calls = 0;
+  let confirmationUrl;
+  let upstreamRange;
+  const id = '1-C5FoZRxG1D-rDlfl8Nxmdyf6bfUt0Al';
+  const html = '<form action="/download" method="get">' +
+    '<input type="hidden" name="id" value="' + id + '">' +
+    '<input type="hidden" name="confirm" value="confirmation-token">' +
+    '</form>';
+  const payload = Buffer.from('video');
+  const handler = createDriveStreamHandler({
+    getAllowedIds: () => new Set([id]),
+    fetchImpl: async (url, options) => {
+      calls += 1;
+      upstreamRange = options.headers.Range;
+      if (calls === 1) {
+        return new Response(html, {
+          status: 200,
+          headers: { 'Content-Type': 'text/html; charset=utf-8' }
+        });
+      }
+      confirmationUrl = url.toString();
+      return new Response(payload, {
+        status: 206,
+        headers: {
+          'Content-Type': 'video/mp4',
+          'Content-Length': String(payload.length),
+          'Content-Range': 'bytes 0-4/1000'
+        }
+      });
+    }
+  });
+  const req = new EventEmitter();
+  req.method = 'GET';
+  req.query = { id };
+  req.headers = {};
+  const res = makeResponse();
+  const finished = once(res, 'finish');
+
+  await handler(req, res);
+  await finished;
+
+  assert.equal(calls, 2);
+  assert.equal(new URL(confirmationUrl).searchParams.get('confirm'), 'confirmation-token');
+  assert.equal(upstreamRange, 'bytes=0-1048575');
+  assert.equal(res.statusCode, 206);
+  assert.equal(res.bodyText(), 'video');
+});

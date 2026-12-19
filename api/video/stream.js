@@ -250,8 +250,8 @@ function createDriveStreamHandler({
         if (remaining <= 0) {
           sourceStream.unpipe(limiter);
           sourceStream.destroy();
-          this.end();
           callback();
+          queueMicrotask(() => limiter.end());
           return;
         }
         if (chunk.length > remaining) {
@@ -259,7 +259,7 @@ function createDriveStreamHandler({
           sourceStream.unpipe(limiter);
           sourceStream.destroy();
           callback(null, chunk.subarray(0, remaining));
-          this.end();
+          queueMicrotask(() => limiter.end());
           return;
         }
         sent += chunk.length;

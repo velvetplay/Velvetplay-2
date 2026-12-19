@@ -142,12 +142,23 @@ test('application bundle uses a cache-busting URL that matches the current relea
   assert.match(html, /\/assets\/app\.js\?v=[^"]+/);
 });
 
-test('updated preview assets use the current release cache key', () => {
+test('updated browser assets use the current release cache key while unchanged catalog keeps its version', () => {
   const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
-  const release = '20261218-drive-direct-1';
+  const release = '20261219-wave-loader-1';
   assert.ok(html.includes('/assets/app.css?v=' + release));
-  assert.ok(html.includes('/assets/catalog.js?v=' + release));
   assert.ok(html.includes('/assets/app.js?v=' + release));
+  assert.ok(html.includes('/assets/catalog.js?v=20261218-drive-direct-1'));
+});
+
+test('wave loaders are present at page entry and inside the creator video player', () => {
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(publicDir, 'assets', 'app.css'), 'utf8');
+  const player = fs.readFileSync(path.join(publicDir, 'assets', 'player.js'), 'utf8');
+  assert.ok(html.indexOf('<!-- VelvetPlay entrance loader -->') > html.indexOf('<body>'));
+  assert.match(html, /Date\.now\(\) - startedAt < 4000/);
+  assert.match(css, /#loader \.pill/);
+  assert.match(css, /\.vp-busy \.vp-wave-loader/);
+  assert.match(player, /vp-wave-loader/);
 });
 
 test('browser Back restores payment steps while the free preview is enabled', () => {
